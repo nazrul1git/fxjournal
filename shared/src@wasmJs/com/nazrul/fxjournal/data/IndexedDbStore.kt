@@ -55,7 +55,8 @@ private fun writeBatch(batch: String, onDone: () -> Unit, onError: (String) -> U
         try {
             for (const op of ops) {
                 const store = tx.objectStore(op.store);
-                if (op.json === undefined) store.delete(op.id); else store.put(JSON.parse(op.json));
+                if (op.json === undefined) store.delete(op.store === 'snapshots' ? Number(op.id) : op.id);
+                else store.put(JSON.parse(op.json));
             }
         } catch (e) { tx.abort(); }
     } catch (e) { onError(String(e)); }

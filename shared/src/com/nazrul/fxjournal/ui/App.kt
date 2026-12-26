@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -12,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.nazrul.fxjournal.presentation.BackupViewModel
 import com.nazrul.fxjournal.presentation.JournalViewModel
 import com.nazrul.fxjournal.res.*
 import org.jetbrains.compose.resources.DrawableResource
@@ -36,7 +38,9 @@ fun App() {
 }
 
 @Composable
-private fun Shell(viewModel: JournalViewModel = koinViewModel()) {
+private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupViewModel = koinViewModel()) {
+    val backupState by backup.state.collectAsStateWithLifecycle()
+    var moreTab by rememberSaveable { mutableStateOf(0) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val navigation = rememberNavController()
     val route = navigation.currentBackStackEntryAsState().value?.destination?.route
@@ -53,6 +57,8 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel()) {
         }
     }
     state.status.actionError?.let { MessageDialog(errorText(it), viewModel::clearError) }
+
+    BackupDialogs(backup)
 
     fun open(section: Section) {
         navigation.navigate(section.route) {
@@ -90,7 +96,12 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel()) {
                         )
                     }
                 }
-                Box(Modifier.weight(1f).fillMaxHeight()) {
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    BackupStatusBar(backupState, !state.data.isEmpty, backup) {
+                        moreTab = 0
+                        open(Section.MORE)
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
                         state.status.loading -> Centered(stringResource(Res.string.loading))
                         state.status.loadFailed -> Column(
@@ -106,8 +117,11 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel()) {
                             composable(Section.JOURNAL.route) { JournalScreen(state, viewModel, wide) }
                             composable(Section.ANALYSIS.route) { AnalysisScreen(state, viewModel, wide) }
                             composable(Section.CALENDAR.route) { CalendarScreen(state, viewModel) }
-                            composable(Section.MORE.route) { SettingsScreen(state.data.settings, viewModel) }
+                            composable(Section.MORE.route) {
+                                SettingsScreen(state.data, viewModel, backup, moreTab) { moreTab = it }
+                            }
                         }
+                    }
                     }
                 }
             }

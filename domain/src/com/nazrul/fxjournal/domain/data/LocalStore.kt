@@ -8,6 +8,9 @@ object Stores {
     const val SETTINGS = "settings"
     const val ANALYSES = "analyses"
     const val DAILY_PLANS = "dailyPlans"
+
+    /** Keyed by the number createdAt, not by id. */
+    const val SNAPSHOTS = "snapshots"
 }
 
 /** [json] null means delete. */

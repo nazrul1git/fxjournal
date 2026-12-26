@@ -1,6 +1,7 @@
 package com.nazrul.fxjournal.domain.data
 
 import com.nazrul.fxjournal.domain.model.*
+import com.nazrul.fxjournal.domain.repository.DataGroup
 import com.nazrul.fxjournal.domain.repository.InputError
 import com.nazrul.fxjournal.domain.repository.InputException
 import com.nazrul.fxjournal.domain.repository.JournalRepository
@@ -93,9 +94,56 @@ class LocalJournalRepository(private val store: LocalStore) : JournalRepository 
     }
 
     override suspend fun saveSettings(settings: AppSettings) = change { data ->
+        listOf(settingsRow(settings)) to data.copy(settings = settings)
+    }
+
+    override suspend fun replaceAll(next: AppData) = change { data ->
+        val removals = DataGroup.entries.flatMap { removeGroup(data, it) } +
+            data.accounts.map { remove(Stores.ACCOUNTS, it.id) }
+        (removals + puts(next) + settingsRow(next.settings)) to next
+    }
+
+    override suspend fun addAll(additions: AppData) = change { data ->
+        puts(additions) to data.copy(
+            accounts = data.accounts + additions.accounts,
+            trades = data.trades + additions.trades,
+            orders = data.orders + additions.orders,
+            cashFlows = data.cashFlows + additions.cashFlows,
+            analyses = data.analyses + additions.analyses,
+            dailyPlans = data.dailyPlans + additions.dailyPlans,
+        )
+    }
+
+    override suspend fun reset(group: DataGroup) = change { data ->
+        removeGroup(data, group) to when (group) {
+            DataGroup.TRADES -> data.copy(trades = emptyList())
+            DataGroup.ORDERS -> data.copy(orders = emptyList())
+            DataGroup.CASH_FLOWS -> data.copy(cashFlows = emptyList())
+            DataGroup.ANALYSES -> data.copy(analyses = emptyList())
+            DataGroup.DAILY_PLANS -> data.copy(dailyPlans = emptyList())
+        }
+    }
+
+    private fun removeGroup(data: AppData, group: DataGroup): List<WriteOp> = when (group) {
+        DataGroup.TRADES -> data.trades.map { remove(Stores.TRADES, it.id) }
+        DataGroup.ORDERS -> data.orders.map { remove(Stores.ORDERS, it.id) }
+        DataGroup.CASH_FLOWS -> data.cashFlows.map { remove(Stores.CASH_FLOWS, it.id) }
+        DataGroup.ANALYSES -> data.analyses.map { remove(Stores.ANALYSES, it.id) }
+        DataGroup.DAILY_PLANS -> data.dailyPlans.map { remove(Stores.DAILY_PLANS, it.id) }
+    }
+
+    private fun puts(data: AppData): List<WriteOp> =
+        data.accounts.map { put(Stores.ACCOUNTS, it) } +
+            data.trades.map { put(Stores.TRADES, it) } +
+            data.orders.map { put(Stores.ORDERS, it) } +
+            data.cashFlows.map { put(Stores.CASH_FLOWS, it) } +
+            data.analyses.map { put(Stores.ANALYSES, it) } +
+            data.dailyPlans.map { put(Stores.DAILY_PLANS, it) }
+
+    private fun settingsRow(settings: AppSettings): WriteOp {
         val fields = json.encodeToJsonElement(settings).jsonObject
         val row = JsonObject(fields + ("id" to JsonPrimitive(SETTINGS_ID)))
-        listOf(WriteOp(Stores.SETTINGS, SETTINGS_ID, row.toString())) to data.copy(settings = settings)
+        return WriteOp(Stores.SETTINGS, SETTINGS_ID, row.toString())
     }
 
     override suspend fun saveAnalyses(rows: List<Analysis>) = change { data ->

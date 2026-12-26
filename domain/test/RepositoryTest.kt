@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-private class MemoryStore : LocalStore {
+internal class MemoryStore : LocalStore {
     private val tables = mutableMapOf<String, MutableMap<String, String>>()
     var failing = false
 

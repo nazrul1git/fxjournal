@@ -16,6 +16,7 @@ dependencies:
   - $libs.navigation.compose
   - $kotlin.serialization.json
   - $ktor.client.core
+  - $libs.ktor.client.js
 
 settings:
   kotlin:

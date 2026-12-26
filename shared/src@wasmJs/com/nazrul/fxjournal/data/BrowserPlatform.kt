@@ -1,0 +1,58 @@
+@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+
+package com.nazrul.fxjournal.data
+
+import com.nazrul.fxjournal.domain.backup.Preferences
+import com.nazrul.fxjournal.presentation.Platform
+
+private fun readLocal(key: String): String? = js("{ try { return localStorage.getItem('fx.' + key); } catch (e) { return null; } }")
+
+private fun writeLocal(key: String, value: String): Unit = js("{ try { localStorage.setItem('fx.' + key, value); } catch (e) {} }")
+
+private fun removeLocal(key: String): Unit = js("{ try { localStorage.removeItem('fx.' + key); } catch (e) {} }")
+
+class BrowserPreferences : Preferences {
+    override fun get(key: String): String? = readLocal(key)
+    override fun set(key: String, value: String?) {
+        if (value == null) removeLocal(key) else writeLocal(key, value)
+    }
+}
+
+fun deviceName(): String = js(
+    """{
+    const agent = navigator.userAgent;
+    const browser = /Edg\//.test(agent) ? 'Edge' : /Firefox\//.test(agent) ? 'Firefox' : /Chrome\//.test(agent) ? 'Chrome' : /Safari\//.test(agent) ? 'Safari' : 'Browser';
+    const system = /Android/.test(agent) ? 'Android' : /iPhone|iPad/.test(agent) ? 'iOS' : /Windows/.test(agent) ? 'Windows' : /Mac/.test(agent) ? 'Mac' : /Linux/.test(agent) ? 'Linux' : 'device';
+    return browser + ' on ' + system;
+}""",
+)
+
+private fun listenHidden(action: () -> Unit): Unit =
+    js("{ document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') action(); }); }")
+
+private fun download(name: String, text: String): Unit = js(
+    """{
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' }));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}""",
+)
+
+private fun chooseFile(onText: (String) -> Unit): Unit = js(
+    """{
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.csv,text/csv';
+    input.onchange = () => { if (input.files.length) input.files[0].text().then(text => onText(text)); };
+    input.click();
+}""",
+)
+
+class BrowserPlatform : Platform {
+    override fun onHidden(action: () -> Unit) = listenHidden(action)
+    override fun prepareSignIn() = loadGoogleScript()
+    override fun saveTextFile(name: String, text: String) = download(name, text)
+    override fun pickTextFile(onText: (String) -> Unit) = chooseFile(onText)
+}

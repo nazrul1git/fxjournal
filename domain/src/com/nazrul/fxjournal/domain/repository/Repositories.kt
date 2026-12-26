@@ -3,6 +3,9 @@ package com.nazrul.fxjournal.domain.repository
 import com.nazrul.fxjournal.domain.model.*
 import kotlinx.coroutines.flow.StateFlow
 
+/** The record groups that can be imported, exported and reset on their own. */
+enum class DataGroup { TRADES, ORDERS, CASH_FLOWS, ANALYSES, DAILY_PLANS }
+
 enum class InputError {
     NAME_REQUIRED, NAME_TAKEN, ACCOUNT_LIMIT, ACCOUNT_IN_USE, ACCOUNT_REQUIRED,
     PAIR_REQUIRED, BAD_NUMBER, AMOUNT_NOT_POSITIVE, ORDER_GONE, DUPLICATE, STORAGE,
@@ -32,4 +35,13 @@ interface JournalRepository {
     suspend fun deleteAnalysis(id: String)
     suspend fun saveDailyPlan(plan: DailyPlan)
     suspend fun deleteDailyPlan(id: String)
+
+    /** Restore: swaps every record and the settings in one transaction. */
+    suspend fun replaceAll(next: AppData)
+
+    /** Import: adds records in one transaction. Settings are not touched. */
+    suspend fun addAll(additions: AppData)
+
+    /** Deletes one group of records. Settings and accounts stay. */
+    suspend fun reset(group: DataGroup)
 }

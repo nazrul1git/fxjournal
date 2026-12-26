@@ -7,15 +7,41 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nazrul.fxjournal.domain.model.AppData
 import com.nazrul.fxjournal.domain.model.AppSettings
+import com.nazrul.fxjournal.presentation.BackupViewModel
 import com.nazrul.fxjournal.presentation.JournalViewModel
 import com.nazrul.fxjournal.res.*
 import org.jetbrains.compose.resources.stringResource
 
+private val tabs = listOf(Res.string.tab_backup, Res.string.tab_data, Res.string.lists)
+
+@Composable
+fun SettingsScreen(data: AppData, viewModel: JournalViewModel, backup: BackupViewModel, tab: Int, onTab: (Int) -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            tabs.forEachIndexed { index, title ->
+                FilterChip(selected = tab == index, onClick = { onTab(index) }, label = { Text(stringResource(title)) })
+            }
+        }
+        HorizontalDivider()
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            when (tab) {
+                0 -> BackupTab(backup)
+                1 -> DataTab(data, backup)
+                else -> ListsTab(data.settings, viewModel)
+            }
+        }
+    }
+}
+
 private fun items(text: String) = text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
 @Composable
-fun SettingsScreen(settings: AppSettings, viewModel: JournalViewModel) {
+private fun ListsTab(settings: AppSettings, viewModel: JournalViewModel) {
     var pairs by remember { mutableStateOf(settings.pairs.joinToString(", ")) }
     var timeframes by remember { mutableStateOf(settings.tradeTimeframes.joinToString(", ")) }
     var sessions by remember { mutableStateOf(settings.sessions.joinToString(", ")) }
@@ -29,11 +55,7 @@ fun SettingsScreen(settings: AppSettings, viewModel: JournalViewModel) {
     val empty = stringResource(Res.string.error_list_empty)
     val failed = stringResource(Res.string.error_storage)
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(stringResource(Res.string.data_warning), color = MaterialTheme.colorScheme.error)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(Res.string.lists), style = MaterialTheme.typography.titleLarge)
         Text(stringResource(Res.string.lists_hint))
         Field(stringResource(Res.string.list_pairs), pairs, lines = 2) { pairs = it }
