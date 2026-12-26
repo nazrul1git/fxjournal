@@ -26,28 +26,33 @@ fun JournalScreen(state: JournalState, viewModel: JournalViewModel, wide: Boolea
                 FilterChip(selected = tab == index, onClick = { tab = index }, label = { Text(stringResource(title)) })
             }
         }
-        if (tab != 3 && state.data.accounts.size > 1) {
-            FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = state.status.accountFilter == null,
-                    onClick = { viewModel.filterByAccount(null) },
-                    label = { Text(stringResource(Res.string.all_accounts)) },
-                )
-                state.data.accounts.forEach { account ->
-                    FilterChip(
-                        selected = state.status.accountFilter == account.id,
-                        onClick = { viewModel.filterByAccount(account.id) },
-                        label = { Text(account.name) },
-                    )
-                }
-            }
-        }
+        if (tab != 3) AccountFilter(state, viewModel)
         HorizontalDivider()
         when (tab) {
             0 -> TradesTab(state, viewModel, wide)
             1 -> OrdersTab(state, viewModel)
             2 -> CashTab(state, viewModel)
             else -> AccountsTab(state, viewModel)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AccountFilter(state: JournalState, viewModel: JournalViewModel) {
+    if (state.data.accounts.size < 2) return
+    FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = state.status.accountFilter == null,
+            onClick = { viewModel.filterByAccount(null) },
+            label = { Text(stringResource(Res.string.all_accounts)) },
+        )
+        state.data.accounts.forEach { account ->
+            FilterChip(
+                selected = state.status.accountFilter == account.id,
+                onClick = { viewModel.filterByAccount(account.id) },
+                label = { Text(account.name) },
+            )
         }
     }
 }

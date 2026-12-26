@@ -102,10 +102,10 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel()) {
                             Button(onClick = viewModel::load) { Text(stringResource(Res.string.retry)) }
                         }
                         else -> NavHost(navigation, startDestination = Section.JOURNAL.route) {
-                            composable(Section.DASHBOARD.route) { Centered(stringResource(Res.string.coming_phase4)) }
+                            composable(Section.DASHBOARD.route) { DashboardScreen(state, viewModel, wide) }
                             composable(Section.JOURNAL.route) { JournalScreen(state, viewModel, wide) }
                             composable(Section.ANALYSIS.route) { Centered(stringResource(Res.string.coming_phase5)) }
-                            composable(Section.CALENDAR.route) { Centered(stringResource(Res.string.coming_phase4)) }
+                            composable(Section.CALENDAR.route) { CalendarScreen(state, viewModel) }
                             composable(Section.MORE.route) { SettingsScreen(state.data.settings, viewModel) }
                         }
                     }

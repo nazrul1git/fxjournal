@@ -75,7 +75,6 @@
     <string name="empty_accounts">No accounts yet. Add one to start your journal.</string>
     <string name="loading">Loading…</string>
     <string name="load_failed">Could not open the browser storage. Private browsing can block it.</string>
-    <string name="coming_phase4">Coming in Phase 4.</string>
     <string name="coming_phase5">Coming in Phase 5.</string>
     <string name="data_warning">Your data is stored only in this browser. Clearing browser data deletes it. Backup arrives in Phase 6.</string>
     <string name="lists">Lists</string>
@@ -96,4 +95,68 @@
     <string name="error_order_gone">That order no longer exists.</string>
     <string name="error_storage">Could not save. Try again.</string>
     <string name="error_list_empty">Each list needs at least one item.</string>
+    <string name="tab_overview">Overview</string>
+    <string name="tab_reports">Reports</string>
+    <string name="net_profit">Net P/L</string>
+    <string name="win_rate">Win rate</string>
+    <string name="profit_factor">Profit factor</string>
+    <string name="current_balance">Current balance</string>
+    <string name="max_drawdown">Max drawdown</string>
+    <string name="closed_trades">Closed trades</string>
+    <string name="return_pct">Return</string>
+    <string name="average_win">Average win</string>
+    <string name="average_loss">Average loss</string>
+    <string name="average_rr">Average planned R:R</string>
+    <string name="win_streak">Longest win streak</string>
+    <string name="loss_streak">Longest loss streak</string>
+    <string name="equity_curve">Equity curve (cumulative P/L)</string>
+    <string name="daily_pl">Daily P/L, last 30 trading days</string>
+    <string name="by_pair">By pair</string>
+    <string name="by_session">By session</string>
+    <string name="by_mistake">By mistake / emotion</string>
+    <string name="none">None</string>
+    <string name="no_closed_trades">No closed trades yet. Add a P/L to a trade to see figures here.</string>
+    <string name="kill_zones">Kill zones today (Bangladesh time)</string>
+    <string name="summer">US summer time</string>
+    <string name="winter">US winter time</string>
+    <string name="weekly">Last 12 weeks</string>
+    <string name="monthly">Last 12 months</string>
+    <string name="yearly">Last 5 years</string>
+    <string name="period">Period</string>
+    <string name="wins_short">W</string>
+    <string name="losses_short">L</string>
+    <string name="breakeven_short">BE</string>
+    <string name="trades_short">Trades</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="week_total">Week</string>
+    <string name="trading_days">Trading days</string>
+    <string name="green_days">Green days</string>
+    <string name="red_days">Red days</string>
+    <string name="best_day">Best day</string>
+    <string name="worst_day">Worst day</string>
+    <string name="month_total">Month total</string>
+    <string-array name="month_names">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string-array name="weekday_names">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
 </resources>

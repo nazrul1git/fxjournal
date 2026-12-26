@@ -32,3 +32,20 @@ fun Decimal.format2(): String {
     val sign = if (hundredths < 0) "-" else ""
     return "$sign$whole.${(absolute % 100).toString().padStart(2, '0')}"
 }
+
+/** Short whole-dollar form for small spaces, e.g. +85, -1.2k, +3.4M. */
+fun Decimal.compact(): String {
+    val cents = divideRounded(raw, 1_000_000)
+    val sign = if (cents > 0) "+" else if (cents < 0) "-" else ""
+    val absolute = kotlin.math.abs(cents)
+    fun oneDecimal(unit: Long, suffix: String): String {
+        val tenths = divideRounded(absolute, unit / 10)
+        return "$sign${tenths / 10}.${tenths % 10}$suffix"
+    }
+    return when {
+        absolute >= 100_000_000 -> oneDecimal(100_000_000, "M")
+        absolute >= 100_000 -> oneDecimal(100_000, "k")
+        absolute >= 100 || absolute == 0L -> "$sign${divideRounded(absolute, 100)}"
+        else -> "$sign${absolute / 100}.${(absolute % 100).toString().padStart(2, '0')}"
+    }
+}
