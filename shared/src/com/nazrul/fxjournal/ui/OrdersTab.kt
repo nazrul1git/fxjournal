@@ -3,6 +3,7 @@ package com.nazrul.fxjournal.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.unit.dp
 import com.nazrul.fxjournal.domain.model.*
 import com.nazrul.fxjournal.domain.repository.InputError
 import com.nazrul.fxjournal.presentation.*
