@@ -1,14 +1,21 @@
 package com.nazrul.fxjournal.domain.model
 
 import kotlin.jvm.JvmInline
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * Exact fixed-point number with 8 decimal places, stored as a Long.
  * Used for money, prices and lot sizes. Floating point is never used for storage.
  * Range: about +/- 92 billion.
  */
-@Serializable
+@Serializable(with = DecimalSerializer::class)
 @JvmInline
 value class Decimal(val raw: Long) : Comparable<Decimal> {
     operator fun plus(other: Decimal) = Decimal(raw + other.raw)
@@ -38,5 +45,15 @@ value class Decimal(val raw: Long) : Comparable<Decimal> {
             val raw = units * SCALE + fraction.padEnd(DIGITS, '0').toLong()
             return Decimal(if (sign == "-") -raw else raw)
         }
+    }
+}
+
+/** Written as text, because JavaScript numbers cannot hold large Long values exactly. */
+object DecimalSerializer : KSerializer<Decimal> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("Decimal", PrimitiveKind.STRING)
+    override fun serialize(encoder: Encoder, value: Decimal) = encoder.encodeString(value.toString())
+    override fun deserialize(decoder: Decoder): Decimal {
+        val text = decoder.decodeString()
+        return Decimal.parse(text) ?: throw SerializationException("Bad number: $text")
     }
 }

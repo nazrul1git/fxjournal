@@ -1,0 +1,56 @@
+package com.nazrul.fxjournal.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.nazrul.fxjournal.domain.model.AppSettings
+import com.nazrul.fxjournal.presentation.JournalViewModel
+import com.nazrul.fxjournal.res.*
+import org.jetbrains.compose.resources.stringResource
+
+private fun items(text: String) = text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+
+@Composable
+fun SettingsScreen(settings: AppSettings, viewModel: JournalViewModel) {
+    var pairs by remember { mutableStateOf(settings.pairs.joinToString(", ")) }
+    var timeframes by remember { mutableStateOf(settings.tradeTimeframes.joinToString(", ")) }
+    var sessions by remember { mutableStateOf(settings.sessions.joinToString(", ")) }
+    var mistakes by remember { mutableStateOf(settings.mistakeTags.joinToString(", ")) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    val saved = stringResource(Res.string.saved)
+    val empty = stringResource(Res.string.error_list_empty)
+    val failed = stringResource(Res.string.error_storage)
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(Res.string.data_warning), color = MaterialTheme.colorScheme.error)
+        Text(stringResource(Res.string.lists), style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(Res.string.lists_hint))
+        Field(stringResource(Res.string.list_pairs), pairs, lines = 2) { pairs = it }
+        Field(stringResource(Res.string.list_trade_timeframes), timeframes) { timeframes = it }
+        Field(stringResource(Res.string.list_sessions), sessions) { sessions = it }
+        Field(stringResource(Res.string.list_mistakes), mistakes, lines = 2) { mistakes = it }
+        Button(onClick = {
+            val next = settings.copy(
+                pairs = items(pairs),
+                tradeTimeframes = items(timeframes),
+                sessions = items(sessions),
+                mistakeTags = items(mistakes),
+            )
+            val lists = listOf(next.pairs, next.tradeTimeframes, next.sessions, next.mistakeTags)
+            if (lists.any { it.isEmpty() }) {
+                message = empty
+            } else {
+                viewModel.saveSettings(next) { message = if (it == null) saved else failed }
+            }
+        }) { Text(stringResource(Res.string.save)) }
+        message?.let { Text(it) }
+    }
+}

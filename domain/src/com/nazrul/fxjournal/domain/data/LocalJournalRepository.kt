@@ -1,0 +1,120 @@
+package com.nazrul.fxjournal.domain.data
+
+import com.nazrul.fxjournal.domain.model.*
+import com.nazrul.fxjournal.domain.repository.InputError
+import com.nazrul.fxjournal.domain.repository.InputException
+import com.nazrul.fxjournal.domain.repository.JournalRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonObject
+
+private const val MAX_ACCOUNTS = 10
+private const val SETTINGS_ID = "settings"
+
+class LocalJournalRepository(private val store: LocalStore) : JournalRepository {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val state = MutableStateFlow(AppData())
+    private val mutex = Mutex()
+    override val data: StateFlow<AppData> = state.asStateFlow()
+
+    override suspend fun load() = mutex.withLock {
+        state.value = AppData(
+            accounts = json.decodeFromString<List<Account>>(store.readAll(Stores.ACCOUNTS)),
+            trades = json.decodeFromString<List<Trade>>(store.readAll(Stores.TRADES)),
+            orders = json.decodeFromString<List<LimitOrder>>(store.readAll(Stores.ORDERS)),
+            cashFlows = json.decodeFromString<List<CashFlow>>(store.readAll(Stores.CASH_FLOWS)),
+            settings = json.decodeFromString<List<AppSettings>>(store.readAll(Stores.SETTINGS)).firstOrNull()
+                ?: AppSettings(),
+        )
+    }
+
+    override suspend fun saveAccount(account: Account) = change { data ->
+        val others = data.accounts.filterNot { it.id == account.id }
+        val name = account.name.trim()
+        check(name.isNotEmpty(), InputError.NAME_REQUIRED)
+        check(others.none { it.name.equals(name, ignoreCase = true) }, InputError.NAME_TAKEN)
+        check(others.size < MAX_ACCOUNTS, InputError.ACCOUNT_LIMIT)
+        val saved = account.copy(name = name)
+        listOf(put(Stores.ACCOUNTS, saved)) to data.copy(accounts = others + saved)
+    }
+
+    override suspend fun deleteAccount(id: String) = change { data ->
+        val used = data.trades.any { it.plan.accountId == id } ||
+            data.orders.any { it.plan.accountId == id } ||
+            data.cashFlows.any { it.accountId == id }
+        check(!used, InputError.ACCOUNT_IN_USE)
+        listOf(remove(Stores.ACCOUNTS, id)) to data.copy(accounts = data.accounts.filterNot { it.id == id })
+    }
+
+    override suspend fun saveTrade(trade: Trade) = change { data ->
+        checkPlan(data, trade.plan)
+        listOf(put(Stores.TRADES, trade)) to data.copy(trades = data.trades.replacing(trade))
+    }
+
+    override suspend fun deleteTrade(id: String) = change { data ->
+        listOf(remove(Stores.TRADES, id)) to data.copy(trades = data.trades.filterNot { it.id == id })
+    }
+
+    override suspend fun saveOrder(order: LimitOrder) = change { data ->
+        checkPlan(data, order.plan)
+        listOf(put(Stores.ORDERS, order)) to data.copy(orders = data.orders.replacing(order))
+    }
+
+    override suspend fun deleteOrder(id: String) = change { data ->
+        listOf(remove(Stores.ORDERS, id)) to data.copy(orders = data.orders.filterNot { it.id == id })
+    }
+
+    override suspend fun fillOrder(orderId: String, trade: Trade) = change { data ->
+        check(data.orders.any { it.id == orderId }, InputError.ORDER_GONE)
+        listOf(put(Stores.TRADES, trade), remove(Stores.ORDERS, orderId)) to data.copy(
+            trades = data.trades.replacing(trade),
+            orders = data.orders.filterNot { it.id == orderId },
+        )
+    }
+
+    override suspend fun saveCashFlow(cashFlow: CashFlow) = change { data ->
+        check(data.accounts.any { it.id == cashFlow.accountId }, InputError.ACCOUNT_REQUIRED)
+        check(cashFlow.amount > Decimal.ZERO, InputError.AMOUNT_NOT_POSITIVE)
+        listOf(put(Stores.CASH_FLOWS, cashFlow)) to data.copy(cashFlows = data.cashFlows.replacing(cashFlow))
+    }
+
+    override suspend fun deleteCashFlow(id: String) = change { data ->
+        listOf(remove(Stores.CASH_FLOWS, id)) to data.copy(cashFlows = data.cashFlows.filterNot { it.id == id })
+    }
+
+    override suspend fun saveSettings(settings: AppSettings) = change { data ->
+        val fields = json.encodeToJsonElement(settings).jsonObject
+        val row = JsonObject(fields + ("id" to JsonPrimitive(SETTINGS_ID)))
+        listOf(WriteOp(Stores.SETTINGS, SETTINGS_ID, row.toString())) to data.copy(settings = settings)
+    }
+
+    private suspend fun change(block: (AppData) -> Pair<List<WriteOp>, AppData>) = mutex.withLock {
+        val (ops, next) = block(state.value)
+        store.write(ops)
+        state.value = next
+    }
+
+    private inline fun <reified T : Record> put(store: String, record: T) =
+        WriteOp(store, record.id, json.encodeToString(record))
+
+    private fun remove(store: String, id: String) = WriteOp(store, id, null)
+
+    private fun <T : Record> List<T>.replacing(record: T): List<T> = filterNot { it.id == record.id } + record
+
+    private fun check(condition: Boolean, error: InputError) {
+        if (!condition) throw InputException(error)
+    }
+
+    private fun checkPlan(data: AppData, plan: Plan) {
+        check(data.accounts.any { it.id == plan.accountId }, InputError.ACCOUNT_REQUIRED)
+        check(plan.pair.isNotBlank(), InputError.PAIR_REQUIRED)
+    }
+}

@@ -23,3 +23,12 @@ internal fun ratio(numerator: Decimal, denominator: Decimal): Double? =
 
 internal fun List<Decimal>.averageOrNull(): Decimal? =
     if (isEmpty()) null else Decimal(divideRounded(total().raw, size.toLong()))
+
+/** Two decimal places with thousands separators, e.g. -1,234.50. */
+fun Decimal.format2(): String {
+    val hundredths = divideRounded(raw, 1_000_000)
+    val absolute = kotlin.math.abs(hundredths)
+    val whole = (absolute / 100).toString().reversed().chunked(3).joinToString(",").reversed()
+    val sign = if (hundredths < 0) "-" else ""
+    return "$sign$whole.${(absolute % 100).toString().padStart(2, '0')}"
+}

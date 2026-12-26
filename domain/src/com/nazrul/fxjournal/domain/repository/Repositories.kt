@@ -1,39 +1,29 @@
 package com.nazrul.fxjournal.domain.repository
 
 import com.nazrul.fxjournal.domain.model.*
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
-/** Temporary Phase 1 check that the platform's local storage can be opened. */
-fun interface StorageProbe {
-    suspend fun check(): String
+enum class InputError {
+    NAME_REQUIRED, NAME_TAKEN, ACCOUNT_LIMIT, ACCOUNT_IN_USE, ACCOUNT_REQUIRED,
+    PAIR_REQUIRED, BAD_NUMBER, AMOUNT_NOT_POSITIVE, ORDER_GONE, STORAGE,
 }
 
-interface RecordRepository<T : Record> {
-    fun observeAll(): Flow<List<T>>
-    suspend fun upsert(record: T)
-    suspend fun delete(id: String)
-}
+class InputException(val error: InputError) : Exception(error.name)
 
-interface AccountRepository : RecordRepository<Account>
-interface TradeRepository : RecordRepository<Trade>
-interface CashFlowRepository : RecordRepository<CashFlow>
-interface AnalysisRepository : RecordRepository<Analysis>
-interface DailyPlanRepository : RecordRepository<DailyPlan>
+/** Each write is saved on the device before [data] changes. Rule breaks throw [InputException]. */
+interface JournalRepository {
+    val data: StateFlow<AppData>
+    suspend fun load()
+    suspend fun saveAccount(account: Account)
+    suspend fun deleteAccount(id: String)
+    suspend fun saveTrade(trade: Trade)
+    suspend fun deleteTrade(id: String)
+    suspend fun saveOrder(order: LimitOrder)
+    suspend fun deleteOrder(id: String)
 
-interface LimitOrderRepository : RecordRepository<LimitOrder> {
     /** Creates the trade and removes the order in one transaction. */
-    suspend fun fill(orderId: String, trade: Trade)
-}
-
-interface SettingsRepository {
-    fun observe(): Flow<AppSettings>
-    suspend fun save(settings: AppSettings)
-}
-
-/** Used by backup, restore and reset. */
-interface DataRepository {
-    suspend fun export(): AppData
-
-    /** Replaces everything in one transaction. */
-    suspend fun replaceAll(data: AppData)
+    suspend fun fillOrder(orderId: String, trade: Trade)
+    suspend fun saveCashFlow(cashFlow: CashFlow)
+    suspend fun deleteCashFlow(id: String)
+    suspend fun saveSettings(settings: AppSettings)
 }

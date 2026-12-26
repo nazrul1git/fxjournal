@@ -125,6 +125,8 @@ data class DailyPlan(
 /** User-editable lists and preferences. Never removed by Reset. */
 @Serializable
 data class AppSettings(
+    val lastAccountId: String? = null,
+    val lastPair: String? = null,
     val pairs: List<String> = listOf(
         "XAUUSD", "EURUSD", "GBPUSD", "BTCUSD", "USDJPY", "XAGUSD",
         "NASDAQ", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "GBPJPY",

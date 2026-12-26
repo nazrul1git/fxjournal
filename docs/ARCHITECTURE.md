@@ -20,17 +20,10 @@ The app is web only. The Android module and Room schema from Phase 1 are in the 
 - Dates are `LocalDate`; "today" is in Bangladesh (fixed UTC+6). US summer time (second Sunday of
   March to first Sunday of November) will be a pure function. So the web build needs no time zone database.
 
-## Storage schema, version 1 (IndexedDB)
-| Store | Key | Indexes |
-|---|---|---|
-| accounts | id | |
-| trades | id | accountId, date |
-| limitOrders | id | accountId |
-| cashFlows | id | accountId, date |
-| analyses | id | unique date+pair+timeframe |
-| dailyPlans | id | unique date+pair |
-| settings | single row | |
-| snapshots | createdAt | last 10 |
+## Storage schema, version 1 (IndexedDB "fxjournal")
+Stores keyed by `id`: accounts, trades, limitOrders, cashFlows, analyses, dailyPlans, settings.
+`snapshots` is keyed by `createdAt`. Records are JSON; decimals are written as text.
+The app loads all records into memory and writes each change in one transaction.
 
 ## Backup file
 `Backup`: schemaVersion, createdAt, deviceName, recordCounts, checksum (SHA-256), data.

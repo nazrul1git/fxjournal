@@ -6,6 +6,10 @@ product:
 dependencies:
   - $libs.coroutines.core: exported
   - $libs.datetime: exported
+  - $kotlin.serialization.json
+
+test-dependencies:
+  - $libs.coroutines.test
 
 settings:
   kotlin:
