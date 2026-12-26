@@ -1,0 +1,42 @@
+product:
+  type: kmp/lib
+  platforms: [ android, wasmJs ]
+
+dependencies:
+  - $compose.foundation: exported
+  - $compose.material3: exported
+  - $libs.coroutines.core: exported
+  - $libs.datetime: exported
+  - $libs.koin.core: exported
+  - $libs.koin.compose
+  - $libs.koin.compose.viewmodel
+  - $libs.lifecycle.viewmodel.compose
+  - $libs.lifecycle.runtime.compose
+  - $libs.navigation.compose
+  - $kotlin.serialization.json
+  - $ktor.client.core
+
+dependencies@android:
+  - $libs.room3.runtime
+  - $libs.sqlite.bundled
+  - $libs.coroutines.android
+
+settings:
+  kotlin:
+    serialization: enabled
+  ktor: enabled
+  compose:
+    enabled: true
+    resources:
+      packageName: com.nazrul.fxjournal.res
+  android:
+    namespace: com.nazrul.fxjournal.shared
+
+# Room runs on Android only, so KSP does too.
+settings@android:
+  kotlin:
+    ksp:
+      processors:
+        - $libs.room3.compiler
+      processorOptions:
+        room.schemaLocation: ./schemas@android

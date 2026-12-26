@@ -1,0 +1,8 @@
+product: wasm-js/app
+
+dependencies:
+  - //shared
+  - $compose.foundation
+
+settings:
+  compose: enabled
