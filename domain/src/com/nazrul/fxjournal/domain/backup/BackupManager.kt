@@ -186,6 +186,8 @@ class BackupManager(
     suspend fun keepDeviceData() {
         val conflict = state.value.conflict ?: return
         preferences[SEEN] = conflict.createdAt.toString()
+        // Upload even if nothing changed here, so this device's data becomes the newest backup.
+        preferences[UPLOADED] = null
         state.update { it.copy(conflict = null) }
         run()
     }

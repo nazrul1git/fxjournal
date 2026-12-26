@@ -24,6 +24,17 @@ jobs:
       - name: Build the web app
         run: ./kotlin build -v release
 
+      - name: Prepare offline files
+        run: |
+          cd build/tasks/_webApp_buildWasmJsAppWasmJsRelease
+          for file in index.html sw.js manifest.webmanifest privacy.html icon-192.png icon-512.png; do
+            test -f "$file" || { echo "missing $file"; exit 1; }
+          done
+          sed -i "s/__BUILD__/$GITHUB_SHA/" sw.js
+          find . -type f ! -name sw.js ! -name precache.json ! -name '*.map' | sed 's|^\./||' |
+            jq -R . | jq -s '["./"] + .' > precache.json
+          cat precache.json
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/tasks/_webApp_buildWasmJsAppWasmJsRelease

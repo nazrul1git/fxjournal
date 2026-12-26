@@ -38,3 +38,13 @@ Older versions are upgraded step by step before restore.
 - Bullish and bearish days come from the daily plan's HTF bias.
 - A timeframe is "filled" once any field in it has a value.
 - Trend, review and the five analysis timeframes are fixed lists, because calculations depend on them.
+
+## Backup
+
+- A backup is one JSON file: schema version, time, device name, record counts, SHA-256 checksum, data.
+- A snapshot (last 10) and the Drive upload run about a minute after the last change, when the tab
+  goes to the background, and before every restore, reset or import (snapshot only).
+- Drive keeps the newest 20 files plus the newest of each day for 30 days.
+- An empty database is never uploaded. On first sign-in, or when another device has uploaded since,
+  auto backup waits until the user chooses Restore or Keep.
+- The access token is held in memory only. Unchanged data (same checksum) is not uploaded again.

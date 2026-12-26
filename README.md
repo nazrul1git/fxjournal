@@ -3,11 +3,15 @@
 Trading journal and chart analysis diary for the web (Kotlin/Wasm, Compose Multiplatform), built
 with the Kotlin Toolchain 0.15.0 (no Gradle).
 
-**Status:** Phase 5 (chart analysis, daily plan, summaries).
+Live: <https://nazrul1git.github.io/fxjournal/>
+
+- Works offline after the first visit and can be installed (PWA).
+- Data stays in the browser. Optional backup to your own Google Drive:
+  [setup guide](docs/GOOGLE_SETUP.md).
 
 ## Run
 
-Every push to `main` builds the app and deploys it to GitHub Pages
+Every push to `main` tests, builds and deploys to GitHub Pages
 (Settings → Pages → Source: **GitHub Actions**).
 
 On a computer:
@@ -16,4 +20,6 @@ On a computer:
     ./kotlin build
     ./kotlin run -m webApp
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and open questions.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
+
+The Noto Sans Bengali font is under the [SIL Open Font License](licenses/NotoSansBengali-OFL.txt).

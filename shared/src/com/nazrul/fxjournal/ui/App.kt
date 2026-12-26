@@ -7,6 +7,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.text.font.FontFamily
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.preloadFont
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -30,8 +34,13 @@ private enum class Section(val route: String, val label: StringResource, val ico
     MORE("more", Res.string.nav_more, Res.drawable.ic_more),
 }
 
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 fun App() {
+    // Used as a fallback for Bangla text, which the built-in font does not cover.
+    val bangla by preloadFont(Res.font.noto_sans_bengali)
+    val fonts = LocalFontFamilyResolver.current
+    LaunchedEffect(bangla) { bangla?.let { fonts.preload(FontFamily(it)) } }
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
         Surface(Modifier.fillMaxSize()) { Shell() }
     }
