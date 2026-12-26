@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 enum class InputError {
     NAME_REQUIRED, NAME_TAKEN, ACCOUNT_LIMIT, ACCOUNT_IN_USE, ACCOUNT_REQUIRED,
-    PAIR_REQUIRED, BAD_NUMBER, AMOUNT_NOT_POSITIVE, ORDER_GONE, STORAGE,
+    PAIR_REQUIRED, BAD_NUMBER, AMOUNT_NOT_POSITIVE, ORDER_GONE, DUPLICATE, STORAGE,
 }
 
 class InputException(val error: InputError) : Exception(error.name)
@@ -26,4 +26,10 @@ interface JournalRepository {
     suspend fun saveCashFlow(cashFlow: CashFlow)
     suspend fun deleteCashFlow(id: String)
     suspend fun saveSettings(settings: AppSettings)
+
+    /** All rows are saved together or not at all. */
+    suspend fun saveAnalyses(rows: List<Analysis>)
+    suspend fun deleteAnalysis(id: String)
+    suspend fun saveDailyPlan(plan: DailyPlan)
+    suspend fun deleteDailyPlan(id: String)
 }

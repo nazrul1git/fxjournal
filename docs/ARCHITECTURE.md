@@ -36,3 +36,5 @@ Older versions are upgraded step by step before restore.
 - Calendar week totals count only the days inside the month.
 - Confluence is "-" when no timeframe has a trend; all Range is "Mixed".
 - Bullish and bearish days come from the daily plan's HTF bias.
+- A timeframe is "filled" once any field in it has a value.
+- Trend, review and the five analysis timeframes are fixed lists, because calculations depend on them.

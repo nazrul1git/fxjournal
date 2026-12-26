@@ -3,6 +3,7 @@ package com.nazrul.fxjournal.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nazrul.fxjournal.domain.calc.dhakaDate
+import com.nazrul.fxjournal.domain.calc.newDayRows
 import com.nazrul.fxjournal.domain.calc.toFilledTrade
 import com.nazrul.fxjournal.domain.model.*
 import com.nazrul.fxjournal.domain.repository.InputError
@@ -102,6 +103,22 @@ class JournalViewModel(private val repository: JournalRepository) : ViewModel() 
     fun undoRemove(order: LimitOrder) = act { repository.saveOrder(order) }
 
     fun forgetRemoved() = status.update { it.copy(removedOrder = null) }
+
+    fun newDay(date: LocalDate, pair: String) = act {
+        val data = repository.data.value
+        repository.saveAnalyses(newDayRows(data.analyses, date, pair, data.settings.analysisTimeframes, now(), ::newId))
+        repository.saveSettings(repository.data.value.settings.copy(lastPair = pair))
+    }
+
+    fun saveAnalysis(row: Analysis, onResult: (InputError?) -> Unit) =
+        submit(onResult) { repository.saveAnalyses(listOf(row)) }
+
+    fun deleteAnalysis(id: String) = act { repository.deleteAnalysis(id) }
+
+    fun saveDailyPlan(plan: DailyPlan, onResult: (InputError?) -> Unit) =
+        submit(onResult) { repository.saveDailyPlan(plan) }
+
+    fun deleteDailyPlan(id: String) = act { repository.deleteDailyPlan(id) }
 
     private suspend fun remember(plan: Plan) {
         val settings = repository.data.value.settings

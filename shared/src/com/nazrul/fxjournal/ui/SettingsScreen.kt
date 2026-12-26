@@ -20,6 +20,9 @@ fun SettingsScreen(settings: AppSettings, viewModel: JournalViewModel) {
     var timeframes by remember { mutableStateOf(settings.tradeTimeframes.joinToString(", ")) }
     var sessions by remember { mutableStateOf(settings.sessions.joinToString(", ")) }
     var mistakes by remember { mutableStateOf(settings.mistakeTags.joinToString(", ")) }
+    var marketStates by remember { mutableStateOf(settings.marketStates.joinToString(", ")) }
+    var actions by remember { mutableStateOf(settings.actions.joinToString(", ")) }
+    var zones by remember { mutableStateOf(settings.premiumDiscount.joinToString(", ")) }
     var message by remember { mutableStateOf<String?>(null) }
 
     val saved = stringResource(Res.string.saved)
@@ -37,14 +40,20 @@ fun SettingsScreen(settings: AppSettings, viewModel: JournalViewModel) {
         Field(stringResource(Res.string.list_trade_timeframes), timeframes) { timeframes = it }
         Field(stringResource(Res.string.list_sessions), sessions) { sessions = it }
         Field(stringResource(Res.string.list_mistakes), mistakes, lines = 2) { mistakes = it }
+        Field(stringResource(Res.string.list_market_states), marketStates, lines = 2) { marketStates = it }
+        Field(stringResource(Res.string.list_actions), actions) { actions = it }
+        Field(stringResource(Res.string.list_premium_discount), zones) { zones = it }
         Button(onClick = {
             val next = settings.copy(
                 pairs = items(pairs),
                 tradeTimeframes = items(timeframes),
                 sessions = items(sessions),
                 mistakeTags = items(mistakes),
+                marketStates = items(marketStates),
+                actions = items(actions),
+                premiumDiscount = items(zones),
             )
-            val lists = listOf(next.pairs, next.tradeTimeframes, next.sessions, next.mistakeTags)
+            val lists = listOf(next.pairs, next.tradeTimeframes, next.sessions, next.mistakeTags, next.marketStates, next.actions, next.premiumDiscount)
             if (lists.any { it.isEmpty() }) {
                 message = empty
             } else {

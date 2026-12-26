@@ -31,6 +31,7 @@ fun errorText(error: InputError): String = stringResource(
         InputError.BAD_NUMBER -> Res.string.error_bad_number
         InputError.AMOUNT_NOT_POSITIVE -> Res.string.error_amount
         InputError.ORDER_GONE -> Res.string.error_order_gone
+        InputError.DUPLICATE -> Res.string.error_duplicate
         InputError.STORAGE -> Res.string.error_storage
     },
 )

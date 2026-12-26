@@ -31,6 +31,8 @@ class LocalJournalRepository(private val store: LocalStore) : JournalRepository 
             trades = json.decodeFromString<List<Trade>>(store.readAll(Stores.TRADES)),
             orders = json.decodeFromString<List<LimitOrder>>(store.readAll(Stores.ORDERS)),
             cashFlows = json.decodeFromString<List<CashFlow>>(store.readAll(Stores.CASH_FLOWS)),
+            analyses = json.decodeFromString<List<Analysis>>(store.readAll(Stores.ANALYSES)),
+            dailyPlans = json.decodeFromString<List<DailyPlan>>(store.readAll(Stores.DAILY_PLANS)),
             settings = json.decodeFromString<List<AppSettings>>(store.readAll(Stores.SETTINGS)).firstOrNull()
                 ?: AppSettings(),
         )
@@ -94,6 +96,34 @@ class LocalJournalRepository(private val store: LocalStore) : JournalRepository 
         val fields = json.encodeToJsonElement(settings).jsonObject
         val row = JsonObject(fields + ("id" to JsonPrimitive(SETTINGS_ID)))
         listOf(WriteOp(Stores.SETTINGS, SETTINGS_ID, row.toString())) to data.copy(settings = settings)
+    }
+
+    override suspend fun saveAnalyses(rows: List<Analysis>) = change { data ->
+        var all = data.analyses
+        for (row in rows) {
+            check(row.pair.isNotBlank(), InputError.PAIR_REQUIRED)
+            val clash = all.any {
+                it.id != row.id && it.date == row.date && it.pair == row.pair && it.timeframe == row.timeframe
+            }
+            check(!clash, InputError.DUPLICATE)
+            all = all.replacing(row)
+        }
+        rows.map { put(Stores.ANALYSES, it) } to data.copy(analyses = all)
+    }
+
+    override suspend fun deleteAnalysis(id: String) = change { data ->
+        listOf(remove(Stores.ANALYSES, id)) to data.copy(analyses = data.analyses.filterNot { it.id == id })
+    }
+
+    override suspend fun saveDailyPlan(plan: DailyPlan) = change { data ->
+        check(plan.pair.isNotBlank(), InputError.PAIR_REQUIRED)
+        val clash = data.dailyPlans.any { it.id != plan.id && it.date == plan.date && it.pair == plan.pair }
+        check(!clash, InputError.DUPLICATE)
+        listOf(put(Stores.DAILY_PLANS, plan)) to data.copy(dailyPlans = data.dailyPlans.replacing(plan))
+    }
+
+    override suspend fun deleteDailyPlan(id: String) = change { data ->
+        listOf(remove(Stores.DAILY_PLANS, id)) to data.copy(dailyPlans = data.dailyPlans.filterNot { it.id == id })
     }
 
     private suspend fun change(block: (AppData) -> Pair<List<WriteOp>, AppData>) = mutex.withLock {

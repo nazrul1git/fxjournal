@@ -6,6 +6,8 @@ object Stores {
     const val ORDERS = "limitOrders"
     const val CASH_FLOWS = "cashFlows"
     const val SETTINGS = "settings"
+    const val ANALYSES = "analyses"
+    const val DAILY_PLANS = "dailyPlans"
 }
 
 /** [json] null means delete. */

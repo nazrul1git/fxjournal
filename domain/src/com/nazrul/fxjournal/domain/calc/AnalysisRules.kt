@@ -73,3 +73,58 @@ fun planSummary(plans: List<DailyPlan>, pair: String, start: LocalDate, end: Loc
         bearishDays = rows.count { it.htfBias == BEARISH },
     )
 }
+
+/** A timeframe counts as filled once anything has been entered in it. */
+val Analysis.isFilled: Boolean
+    get() = listOf(trend, marketState, premiumDiscount, action, keyLevel, liquidity, orderBlockFvg, bosMss, chartUrl, notes)
+        .any { !it.isNullOrBlank() }
+
+/** Empty rows for the timeframes of a pair that have none on [date]. */
+fun newDayRows(
+    existing: List<Analysis>,
+    date: LocalDate,
+    pair: String,
+    timeframes: List<String>,
+    now: Long,
+    newId: () -> String,
+): List<Analysis> {
+    val present = existing.filter { it.date == date && it.pair == pair }.map { it.timeframe }.toSet()
+    return timeframes.filterNot { it in present }.map { Analysis(newId(), now, date, pair, it) }
+}
+
+/** One line of the analysis dashboard. */
+data class PairOverview(
+    val pair: String,
+    val trends: Map<String, String?>,
+    val confluence: Confluence,
+    val latestAction: String?,
+    val lastUpdate: LocalDate?,
+    val htfBias: String?,
+    val planA: String,
+    val invalidation: String,
+    val filledToday: Int,
+)
+
+fun pairOverview(
+    analyses: List<Analysis>,
+    plans: List<DailyPlan>,
+    pair: String,
+    timeframes: List<String>,
+    today: LocalDate,
+): PairOverview {
+    val rows = analyses.filter { it.pair == pair && it.isFilled }
+    val plan = plans.filter { it.pair == pair }.maxByOrNull { it.date }
+    val trends = latestTrends(rows, pair, timeframes)
+    return PairOverview(
+        pair = pair,
+        trends = trends,
+        confluence = confluence(trends.values.toList()),
+        latestAction = rows.filter { !it.action.isNullOrBlank() }
+            .maxWithOrNull(compareBy<Analysis> { it.date }.thenBy { it.updatedAt })?.action,
+        lastUpdate = (rows.map { it.date } + listOfNotNull(plan?.date)).maxOrNull(),
+        htfBias = plan?.htfBias,
+        planA = plan?.planA.orEmpty(),
+        invalidation = plan?.invalidation.orEmpty(),
+        filledToday = rows.filter { it.date == today && it.timeframe in timeframes }.map { it.timeframe }.distinct().size,
+    )
+}
