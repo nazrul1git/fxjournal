@@ -3,7 +3,7 @@
 Trading journal and chart analysis diary for Web (Kotlin/Wasm) and Android, built with the
 Kotlin Toolchain 0.15.0 (no Gradle).
 
-**Status:** Phase 1 (setup). Not yet compiled: the first GitHub Actions run is the proof.
+**Status:** Phase 1 (setup). Both targets compile on GitHub Actions.
 
 ## Run
 
