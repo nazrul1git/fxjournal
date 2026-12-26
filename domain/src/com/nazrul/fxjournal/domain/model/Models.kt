@@ -49,6 +49,8 @@ data class Trade(
     override val updatedAt: Long,
     val plan: Plan,
     val direction: Direction,
+    /** Set once. Orders trades that share a date (drawdown and streaks). */
+    val createdAt: Long,
     /** null means the trade is still open. */
     val profitLoss: Decimal? = null,
 ) : Record

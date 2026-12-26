@@ -1,0 +1,12 @@
+# Pure Kotlin rules. The jvm platform exists so unit tests can run (Wasm tests are not supported yet).
+product:
+  type: kmp/lib
+  platforms: [ jvm, wasmJs ]
+
+dependencies:
+  - $libs.coroutines.core: exported
+  - $libs.datetime: exported
+
+settings:
+  kotlin:
+    serialization: enabled

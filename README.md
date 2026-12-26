@@ -3,7 +3,7 @@
 Trading journal and chart analysis diary for the web (Kotlin/Wasm, Compose Multiplatform), built
 with the Kotlin Toolchain 0.15.0 (no Gradle).
 
-**Status:** Phase 1 (setup).
+**Status:** Phase 2 (calculations and unit tests).
 
 ## Run
 
@@ -12,6 +12,7 @@ Every push to `main` builds the app and deploys it to GitHub Pages
 
 On a computer:
 
+    ./kotlin test -m domain -p jvm
     ./kotlin build
     ./kotlin run -m webApp
 

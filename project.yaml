@@ -1,3 +1,4 @@
 modules:
+  - domain
   - shared
   - webApp
