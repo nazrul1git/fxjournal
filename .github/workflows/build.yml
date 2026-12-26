@@ -1,50 +1,39 @@
-name: Build
+name: Build and deploy
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write # only used once, to commit the toolchain wrapper
+  contents: read
 
-env:
-  TOOLCHAIN_VERSION: "0.15.0"
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Add the pinned Kotlin Toolchain wrapper
-        run: |
-          if [ ! -f kotlin ]; then
-            base="https://packages.jetbrains.team/maven/p/amper/amper/org/jetbrains/kotlin/kotlin-cli/$TOOLCHAIN_VERSION/kotlin-cli-$TOOLCHAIN_VERSION-wrapper"
-            curl -fsSL -o kotlin "$base"
-            curl -fsSL -o kotlin.bat "$base.bat"
-            chmod +x kotlin
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add kotlin kotlin.bat
-            git commit -m "Add Kotlin Toolchain $TOOLCHAIN_VERSION wrapper"
-            git push
-          fi
-          grep -q "^kotlin_cli_version=$TOOLCHAIN_VERSION$" kotlin
+      - name: Build the web app
+        run: ./kotlin build -v release
 
-      - name: Accept Android SDK licences
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-
-      - name: Build both targets
-        run: ./kotlin build
-
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-pages-artifact@v4
         with:
-          name: android-apk
-          path: build/**/*.apk
-          if-no-files-found: error
+          path: build/tasks/_webApp_buildWasmJsAppWasmJsRelease
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: web
-          path: build/tasks/_webApp_buildWasmJsAppWasmJsDebug/
-          if-no-files-found: error
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

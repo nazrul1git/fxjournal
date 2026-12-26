@@ -1,19 +1,18 @@
 # FX Journal
 
-Trading journal and chart analysis diary for Web (Kotlin/Wasm) and Android, built with the
-Kotlin Toolchain 0.15.0 (no Gradle).
+Trading journal and chart analysis diary for the web (Kotlin/Wasm, Compose Multiplatform), built
+with the Kotlin Toolchain 0.15.0 (no Gradle).
 
-**Status:** Phase 1 (setup). Both targets compile on GitHub Actions.
+**Status:** Phase 1 (setup).
 
 ## Run
 
-On GitHub: push, then open **Actions → Build**. It adds the `./kotlin` wrapper on the first run
-and produces the `android-apk` and `web` downloads.
+Every push to `main` builds the app and deploys it to GitHub Pages
+(Settings → Pages → Source: **GitHub Actions**).
 
-On a computer (after the first run, `git pull`):
+On a computer:
 
-    ./kotlin build              # both targets
-    ./kotlin run -m webApp      # web app in the browser
-    ./kotlin run -m androidApp  # emulator or connected phone
+    ./kotlin build
+    ./kotlin run -m webApp
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and open questions.

@@ -1,6 +1,6 @@
 product:
   type: kmp/lib
-  platforms: [ android, wasmJs ]
+  platforms: [ wasmJs ]
 
 dependencies:
   - $compose.foundation: exported
@@ -16,11 +16,6 @@ dependencies:
   - $kotlin.serialization.json
   - $ktor.client.core
 
-dependencies@android:
-  - $libs.room3.runtime
-  - $libs.sqlite.bundled
-  - $libs.coroutines.android
-
 settings:
   kotlin:
     serialization: enabled
@@ -29,14 +24,3 @@ settings:
     enabled: true
     resources:
       packageName: com.nazrul.fxjournal.res
-  android:
-    namespace: com.nazrul.fxjournal.shared
-
-# Room runs on Android only, so KSP does too.
-settings@android:
-  kotlin:
-    ksp:
-      processors:
-        - $libs.room3.compiler
-      processorOptions:
-        room.schemaLocation: ./schemas@android
