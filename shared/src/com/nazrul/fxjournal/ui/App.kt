@@ -38,6 +38,7 @@ private enum class Section(val route: String, val label: StringResource, val ico
 }
 
 private const val PRIVACY_URL = "https://nazrul404.github.io/fxjournal/privacy.html"
+private const val FEEDBACK_URL = "https://t.me/FxJournal404"
 private val DESKTOP_WIDTH = 1100.dp
 
 @OptIn(ExperimentalResourceApi::class)
@@ -103,6 +104,7 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
             if (small) TopLink(stringResource(if (desktop) Res.string.mobile_view else Res.string.desktop_view)) {
                 backup.setDesktopView(!desktop)
             }
+            TopLink(stringResource(Res.string.feedback)) { links.openUri(FEEDBACK_URL) }
             TopLink(stringResource(Res.string.privacy_policy)) { links.openUri(PRIVACY_URL) }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -167,7 +169,7 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
 
 @Composable
 private fun TopLink(text: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 8.dp)) {
+    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 6.dp)) {
         Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
     }
 }
