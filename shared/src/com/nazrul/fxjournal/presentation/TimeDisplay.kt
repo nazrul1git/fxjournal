@@ -35,6 +35,11 @@ object TimeDisplay {
         load(preferences)
     }
 
+    fun reset(preferences: Preferences) {
+        listOf("time.offset", "time.date", "time.24h", "time.dst").forEach { preferences[it] = null }
+        load(preferences)
+    }
+
     fun saveDstMode(mode: DstMode) {
         store?.set("time.dst", mode.name)
         dstMode = mode

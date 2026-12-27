@@ -20,6 +20,15 @@ private val tabs = listOf(Res.string.lists, Res.string.tab_backup, Res.string.ta
 
 @Composable
 fun SettingsScreen(data: AppData, viewModel: JournalViewModel, backup: BackupViewModel, tab: Int, onTab: (Int) -> Unit) {
+    var confirmDefaults by remember { mutableStateOf(false) }
+    var restored by remember { mutableStateOf(0) }
+    if (confirmDefaults) {
+        ConfirmDialog(
+            stringResource(Res.string.restore_defaults_confirm),
+            onDismiss = { confirmDefaults = false },
+            onConfirm = { backup.restoreDefaultSettings { restored++ } },
+        )
+    }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tabs.forEachIndexed { index, title ->
@@ -31,11 +40,17 @@ fun SettingsScreen(data: AppData, viewModel: JournalViewModel, backup: BackupVie
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            when (tab) {
-                0 -> ListsTab(data.settings, viewModel)
-                1 -> BackupTab(data, backup)
-                else -> TimeTab(backup)
+            // A new key makes the forms read the settings again after they are restored.
+            key(restored) {
+                when (tab) {
+                    0 -> ListsTab(data.settings, viewModel)
+                    1 -> BackupTab(data, backup)
+                    else -> TimeTab(backup)
+                }
             }
+            HorizontalDivider()
+            OutlinedButton(onClick = { confirmDefaults = true }) { Text(stringResource(Res.string.restore_defaults)) }
+            if (restored > 0) Text(stringResource(Res.string.defaults_restored))
             Credit()
         }
     }

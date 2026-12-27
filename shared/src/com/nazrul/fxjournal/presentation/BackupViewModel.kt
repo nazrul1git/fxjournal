@@ -1,5 +1,6 @@
 package com.nazrul.fxjournal.presentation
 
+import com.nazrul.fxjournal.domain.model.AppSettings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nazrul.fxjournal.domain.backup.BackupManager
@@ -53,6 +54,15 @@ class BackupViewModel(
 
     fun saveTimeDisplay(offset: Int, format: DateFormat, hours24: Boolean) =
         TimeDisplay.save(preferences, offset, format, hours24)
+
+    /** Settings go back to how a new install has them; records stay. A snapshot is saved first. */
+    fun restoreDefaultSettings(onDone: () -> Unit) = attempt {
+        manager.snapshot()
+        val current = repository.data.value.settings
+        repository.saveSettings(AppSettings(lastAccountId = current.lastAccountId, lastPair = current.lastPair))
+        TimeDisplay.reset(preferences)
+        onDone()
+    }
 
     private val uiState = MutableStateFlow(BackupUi())
     val ui: StateFlow<BackupUi> = uiState.asStateFlow()
