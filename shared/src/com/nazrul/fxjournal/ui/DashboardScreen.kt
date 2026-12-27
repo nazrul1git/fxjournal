@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -135,10 +136,18 @@ private fun KillZoneCard() {
     val date = today()
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Heading(stringResource(Res.string.kill_zones))
-            Text(stringResource(if (isUsSummerTime(date)) Res.string.summer else Res.string.winter))
-            Text(formatGmtOffset(TimeDisplay.offsetMinutes), style = MaterialTheme.typography.labelMedium)
-            killZones(date, TimeDisplay.offsetMinutes).forEach { Text("${it.name}: ${timeText(it.start)}–${timeText(it.end)}") }
+            Heading(stringResource(Res.string.sessions))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.auto_dst), Modifier.weight(1f))
+                Switch(checked = TimeDisplay.autoDst, onCheckedChange = TimeDisplay::saveAutoDst)
+            }
+            Text(
+                "${stringResource(Res.string.kill_zones)} · ${formatGmtOffset(TimeDisplay.offsetMinutes)}",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            killZones(date, TimeDisplay.offsetMinutes, TimeDisplay.autoDst).forEach {
+                Text("${it.name}: ${timeText(it.start)} – ${timeText(it.end)}")
+            }
         }
     }
 }

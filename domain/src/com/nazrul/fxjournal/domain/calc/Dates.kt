@@ -76,8 +76,9 @@ fun isUsSummerTime(date: LocalDate): Boolean {
 data class KillZone(val name: String, val start: LocalTime, val end: LocalTime)
 
 /** Kill zones are fixed in Bangladesh time and converted to [offsetMinutes]. */
-fun killZones(date: LocalDate, offsetMinutes: Int = DHAKA_OFFSET_MINUTES): List<KillZone> {
-    val shift = if (isUsSummerTime(date)) 1 else 0
+fun killZones(date: LocalDate, offsetMinutes: Int = DHAKA_OFFSET_MINUTES, autoDst: Boolean = true): List<KillZone> {
+    // Without auto DST sync the winter (standard) times are used all year.
+    val shift = if (autoDst && isUsSummerTime(date)) 1 else 0
     fun at(hour: Int): LocalTime {
         val minutes = ((hour - shift) * 60 + offsetMinutes - DHAKA_OFFSET_MINUTES).mod(24 * 60)
         return LocalTime(minutes / 60, minutes % 60)
