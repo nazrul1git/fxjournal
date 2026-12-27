@@ -80,7 +80,7 @@ private fun PairsTab(data: AppData, wide: Boolean, onOpen: (String) -> Unit) {
             TableRow(
                 listOf(row.pair) + timeframes.map { row.trends[it] ?: "-" } + listOf(
                     row.confluence.label, row.latestAction ?: "-", row.htfBias ?: "-", row.planA.ifBlank { "-" },
-                    row.invalidation.ifBlank { "-" }, row.lastUpdate?.toString() ?: "-", "${row.filledToday}/${timeframes.size}",
+                    row.invalidation.ifBlank { "-" }, row.lastUpdate?.let(::dateText) ?: "-", "${row.filledToday}/${timeframes.size}",
                 ),
                 onClick = { onOpen(row.pair) },
             )
@@ -96,7 +96,7 @@ private fun PairsTab(data: AppData, wide: Boolean, onOpen: (String) -> Unit) {
                     Text("${stringResource(Res.string.htf_bias)}: ${row.htfBias ?: "-"}")
                     if (row.planA.isNotBlank()) Text("${stringResource(Res.string.plan_a)}: ${row.planA}")
                     if (row.invalidation.isNotBlank()) Text("${stringResource(Res.string.invalidation)}: ${row.invalidation}")
-                    Text("${stringResource(Res.string.last_update)}: ${row.lastUpdate}")
+                    Text("${stringResource(Res.string.last_update)}: ${dateText(row.lastUpdate!!)}")
                 }
             }
         }
@@ -163,7 +163,7 @@ private fun SummaryTab(data: AppData, wide: Boolean) {
     val next = if (monthly) start.plus(1, DateTimeUnit.MONTH) else start.plus(7, DateTimeUnit.DAY)
     val end = next.minus(1, DateTimeUnit.DAY)
     val months = stringArrayResource(Res.array.month_names)
-    val title = if (monthly) "${months.getOrElse(start.month.number - 1) { "" }} ${start.year}" else "$start – $end"
+    val title = if (monthly) "${months.getOrElse(start.month.number - 1) { "" }} ${start.year}" else "${dateText(start)} – ${dateText(end)}"
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(!monthly, { monthly = false; offset = 0 }, { Text(stringResource(Res.string.week)) })

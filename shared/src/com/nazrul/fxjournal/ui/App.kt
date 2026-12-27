@@ -96,11 +96,14 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
             Modifier.fillMaxSize()
         }
         Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.End) {
-            if (small) TextButton(onClick = { backup.setDesktopView(!desktop) }) {
-                Text(stringResource(if (desktop) Res.string.mobile_view else Res.string.desktop_view))
+        // The section title and the links share one line, so no empty band is left above the page.
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            val title = Section.entries.firstOrNull { it.route == route } ?: Section.JOURNAL
+            Text(stringResource(title.label), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            if (small) TopLink(stringResource(if (desktop) Res.string.mobile_view else Res.string.desktop_view)) {
+                backup.setDesktopView(!desktop)
             }
-            TextButton(onClick = { links.openUri(PRIVACY_URL) }) { Text(stringResource(Res.string.privacy_policy)) }
+            TopLink(stringResource(Res.string.privacy_policy)) { links.openUri(PRIVACY_URL) }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
         Box(page) {
@@ -160,4 +163,11 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
         }
         }
         }
+}
+
+@Composable
+private fun TopLink(text: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 8.dp)) {
+        Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+    }
 }

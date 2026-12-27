@@ -96,7 +96,7 @@ fun Field(label: String, value: String, lines: Int = 1, onChange: (String) -> Un
 fun DateField(date: LocalDate, onChange: (LocalDate) -> Unit) {
     var open by remember { mutableStateOf(false) }
     OutlinedButton(onClick = { open = true }) {
-        Text("${stringResource(Res.string.date)}: $date")
+        Text("${stringResource(Res.string.date)}: ${dateText(date)}")
     }
     if (open) {
         val picker = rememberDatePickerState(initialSelectedDateMillis = date.toEpochDays() * 86_400_000L)

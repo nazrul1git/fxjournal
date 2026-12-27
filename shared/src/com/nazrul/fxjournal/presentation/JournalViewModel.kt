@@ -2,7 +2,7 @@ package com.nazrul.fxjournal.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nazrul.fxjournal.domain.calc.dhakaDate
+import com.nazrul.fxjournal.domain.calc.localDate
 import com.nazrul.fxjournal.domain.calc.newDayRows
 import com.nazrul.fxjournal.domain.calc.toFilledTrade
 import com.nazrul.fxjournal.domain.model.*
@@ -24,7 +24,7 @@ import kotlinx.datetime.LocalDate
 
 fun now(): Long = Clock.System.now().toEpochMilliseconds()
 
-fun today(): LocalDate = dhakaDate(now())
+fun today(): LocalDate = localDate(now(), TimeDisplay.offsetMinutes)
 
 @OptIn(ExperimentalUuidApi::class)
 fun newId(): String = Uuid.random().toString()

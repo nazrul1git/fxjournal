@@ -7,8 +7,8 @@ import kotlin.test.assertTrue
 
 class DatesAndReportsTest {
     @Test fun dhakaDayStartsAtEighteenUtc() {
-        assertEquals(date("1970-01-01"), dhakaDate(18 * 3_600_000L - 1))
-        assertEquals(date("1970-01-02"), dhakaDate(18 * 3_600_000L))
+        assertEquals(date("1970-01-01"), localDate(18 * 3_600_000L - 1))
+        assertEquals(date("1970-01-02"), localDate(18 * 3_600_000L))
     }
 
     @Test fun usSummerTimeBoundaries() {
@@ -55,5 +55,15 @@ class DatesAndReportsTest {
         assertEquals(date("2026-03-09"), month.bestDay?.date)
         assertEquals(date("2026-03-02"), month.worstDay?.date)
         assertEquals(money("-20"), month.weekTotals[date("2026-03-02")])
+    }
+
+    @Test fun timeZonesAndFormats() {
+        assertEquals(330, com.nazrul.fxjournal.domain.calc.parseGmtOffset("GMT+5:30"))
+        assertEquals(-210, com.nazrul.fxjournal.domain.calc.parseGmtOffset("-3.5"))
+        assertEquals(null, com.nazrul.fxjournal.domain.calc.parseGmtOffset("+15"))
+        val day = date("2026-12-07")
+        assertEquals("7 Dec 2026", com.nazrul.fxjournal.domain.calc.formatDate(day, com.nazrul.fxjournal.domain.calc.DateFormat.D_MON_Y))
+        val london = com.nazrul.fxjournal.domain.calc.killZones(day, 0).first()
+        assertEquals("1:00 AM", com.nazrul.fxjournal.domain.calc.formatTime(london.start, false))
     }
 }

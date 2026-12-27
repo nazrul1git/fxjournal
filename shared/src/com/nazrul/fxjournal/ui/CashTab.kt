@@ -33,7 +33,7 @@ fun CashTab(state: JournalState, viewModel: JournalViewModel) {
                 stringResource(if (flow.type == CashFlowType.DEPOSIT) Res.string.deposit else Res.string.withdrawal),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text("${flow.date} · ${account?.name.orEmpty()}")
+            Text("${dateText(flow.date)} · ${account?.name.orEmpty()}")
             Text(signedUsd(signed))
         }
     }

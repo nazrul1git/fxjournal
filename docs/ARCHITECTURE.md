@@ -48,6 +48,12 @@ Older versions are upgraded step by step before restore.
 - A full backup file (same JSON) can be downloaded and restored under More → Backup.
 - There is no cloud backup. Google Drive backup was removed on 27 December 2026 (see git history).
 
+## Time and date
+
+Settings holds the date format, 12/24-hour clock and a GMT offset (default +6, Bangladesh). The
+offset decides today's date and converts the kill zones. Stored record dates, CSV files and file
+names stay in ISO form.
+
 ## Monthly clean-up
 
 On by default: day 1 of every month (Dhaka). The day (1-31, or the last day of a shorter month) and

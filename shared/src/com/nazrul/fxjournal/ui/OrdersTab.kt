@@ -33,7 +33,7 @@ fun OrdersTab(state: JournalState, viewModel: JournalViewModel) {
         val type = stringResource(if (order.type == OrderType.BUY_LIMIT) Res.string.buy_limit else Res.string.sell_limit)
         RecordCard(onClick = { editing = Editing(order) }) {
             Text("${plan.pair} ${plan.timeframe} · $type", style = MaterialTheme.typography.titleMedium)
-            Text("${plan.date} · ${accounts[plan.accountId]?.name.orEmpty()} · R:R ${riskRewardText(plan.entry, plan.stopLoss, plan.takeProfit)}")
+            Text("${dateText(plan.date)} · ${accounts[plan.accountId]?.name.orEmpty()} · R:R ${riskRewardText(plan.entry, plan.stopLoss, plan.takeProfit)}")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { filling = order }) { Text(stringResource(Res.string.fill)) }
                 TextButton(onClick = { removing = order }) { Text(stringResource(Res.string.cancel_order)) }

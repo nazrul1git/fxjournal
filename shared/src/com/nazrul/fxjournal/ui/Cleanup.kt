@@ -70,7 +70,7 @@ fun CleanupSwitch(viewModel: BackupViewModel) {
             enabled = newDay != null && newEvery != null,
             onClick = { viewModel.setCleanupSchedule(CleanupSchedule(newDay!!, newEvery!!)) },
         ) { Text(stringResource(Res.string.save)) }
-        Text("${stringResource(Res.string.cleanup_next)}: ${settings.schedule.nextAfter(settings.done)}")
+        Text("${stringResource(Res.string.cleanup_next)}: ${dateText(settings.schedule.nextAfter(settings.done))}")
     }
     HorizontalDivider()
 }

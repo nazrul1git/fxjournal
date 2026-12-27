@@ -6,17 +6,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nazrul.fxjournal.domain.backup.recordCounts
-import com.nazrul.fxjournal.domain.calc.dhakaDate
 import com.nazrul.fxjournal.domain.model.AppData
 import com.nazrul.fxjournal.presentation.BackupViewModel
 import com.nazrul.fxjournal.res.*
 import org.jetbrains.compose.resources.stringResource
-
-/** Date and time in Dhaka. */
-fun dateTimeText(time: Long): String {
-    val minutes = (((time + 6 * 3_600_000L) % 86_400_000L) / 60_000L).toInt()
-    return "${dhakaDate(time)} ${(minutes / 60).toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}"
-}
 
 /** Restore confirmation and errors, shown over any screen. */
 @Composable

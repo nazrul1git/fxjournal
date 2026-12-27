@@ -4,7 +4,7 @@
     <string name="nav_journal">Journal</string>
     <string name="nav_analysis">Analysis</string>
     <string name="nav_calendar">Calendar</string>
-    <string name="nav_more">More</string>
+    <string name="nav_more">Settings</string>
     <string name="tab_trades">Trades</string>
     <string name="tab_orders">Limit Orders</string>
     <string name="tab_cash">Cash flow</string>
@@ -244,6 +244,15 @@
     <string name="cleanup_every">Every how many months (1 to 12)</string>
     <string name="cleanup_day">Day of the month (1 to 31)</string>
     <string name="cleanup_next">Next clean-up</string>
+    <string name="tab_time">Time &amp; Date</string>
+    <string name="date_format">Date format</string>
+    <string name="time_format">Time format</string>
+    <string name="hours_24">24-hour</string>
+    <string name="hours_12">12-hour</string>
+    <string name="gmt_offset">GMT offset (for example +6 or +5:30)</string>
+    <string name="gmt_hint">Used for today’s date and the times shown. Dates already saved do not change.</string>
+    <string name="gmt_wrong">Enter a value from -12 to +14, such as +6 or +5:30.</string>
+    <string name="day_off">Off</string>
     <string-array name="month_names">
         <item>January</item>
         <item>February</item>

@@ -137,7 +137,8 @@ private fun KillZoneCard() {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Heading(stringResource(Res.string.kill_zones))
             Text(stringResource(if (isUsSummerTime(date)) Res.string.summer else Res.string.winter))
-            killZones(date).forEach { Text("${it.name}: ${it.start}–${it.end}") }
+            Text(formatGmtOffset(TimeDisplay.offsetMinutes), style = MaterialTheme.typography.labelMedium)
+            killZones(date, TimeDisplay.offsetMinutes).forEach { Text("${it.name}: ${timeText(it.start)}–${timeText(it.end)}") }
         }
     }
 }
@@ -146,7 +147,7 @@ private fun KillZoneCard() {
 private fun Reports(trades: List<ClosedTrade>, wide: Boolean) {
     val months = stringArrayResource(Res.array.month_names)
     val date = today()
-    ReportTable(stringResource(Res.string.weekly), weeklyReport(trades, date), wide) { "${it.start} – ${it.end}" }
+    ReportTable(stringResource(Res.string.weekly), weeklyReport(trades, date), wide) { "${dateText(it.start)} – ${dateText(it.end)}" }
     ReportTable(stringResource(Res.string.monthly), monthlyReport(trades, date), wide) {
         // The array is empty for a moment while resources load.
         "${months.getOrElse(it.start.monthNumberValue() - 1) { "" }} ${it.start.year}"

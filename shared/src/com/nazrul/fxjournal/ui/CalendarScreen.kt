@@ -54,7 +54,13 @@ fun CalendarScreen(state: JournalState, viewModel: JournalViewModel) {
                 TextButton(onClick = { index += 1 }) { Text(stringResource(Res.string.next)) }
             }
             Row {
-                weekdays.forEach { Text(it, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall) }
+                weekdays.forEachIndexed { day, name ->
+                    Text(
+                        name, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
+                        // Saturday and Sunday are market off days.
+                        color = if (day >= 5) MaterialTheme.colorScheme.error else Color.Unspecified,
+                    )
+                }
                 Text(stringResource(Res.string.week_total), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
             }
             weeks.forEach { monday ->
@@ -62,7 +68,7 @@ fun CalendarScreen(state: JournalState, viewModel: JournalViewModel) {
                     for (offset in 0..6) {
                         val date = monday.plus(offset, DateTimeUnit.DAY)
                         if (date.month.number == month) {
-                            DayCell(date.day.toString(), totals[date], Modifier.weight(1f))
+                            DayCell(date.day.toString(), totals[date], Modifier.weight(1f), off = offset >= 5)
                         } else {
                             Spacer(Modifier.weight(1f))
                         }
@@ -74,25 +80,34 @@ fun CalendarScreen(state: JournalState, viewModel: JournalViewModel) {
             Text("${stringResource(Res.string.month_total)}: ${signedUsd(monthTotal)}", color = profitColor(monthTotal))
             Text("${stringResource(Res.string.trading_days)}: ${summary.tradingDays}")
             Text("${stringResource(Res.string.green_days)}: ${summary.greenDays} · ${stringResource(Res.string.red_days)}: ${summary.redDays}")
-            summary.bestDay?.let { Text("${stringResource(Res.string.best_day)}: ${it.date} (${signedUsd(it.profit)})") }
-            summary.worstDay?.let { Text("${stringResource(Res.string.worst_day)}: ${it.date} (${signedUsd(it.profit)})") }
+            summary.bestDay?.let { Text("${stringResource(Res.string.best_day)}: ${dateText(it.date)} (${signedUsd(it.profit)})") }
+            summary.worstDay?.let { Text("${stringResource(Res.string.worst_day)}: ${dateText(it.date)} (${signedUsd(it.profit)})") }
         }
     }
 }
 
 @Composable
-private fun DayCell(day: String, profit: Decimal?, modifier: Modifier) {
+private fun DayCell(day: String, profit: Decimal?, modifier: Modifier, off: Boolean = false) {
     val color = profit?.let { profitColor(it) } ?: Color.Transparent
     Column(
         modifier
             .height(48.dp)
             .padding(1.dp)
-            .background(if (profit == null) Color.Transparent else color.copy(alpha = 0.15f))
+            .background(
+                when {
+                    profit != null -> color.copy(alpha = 0.15f)
+                    off -> MaterialTheme.colorScheme.surfaceVariant
+                    else -> Color.Transparent
+                },
+            )
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         if (day.isNotEmpty()) Text(day, style = MaterialTheme.typography.labelSmall)
+        if (profit == null && off) {
+            Text(stringResource(Res.string.day_off), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+        }
         if (profit != null) Text(profit.compact(), style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
     }
 }

@@ -36,7 +36,7 @@ fun AnalysisForm(
     var confirmDelete by remember { mutableStateOf(false) }
 
     FormDialog(
-        title = "$pair $timeframe · $date",
+        title = "$pair $timeframe · ${dateText(date)}",
         error = error,
         onDismiss = onClose,
         onSave = {
@@ -113,7 +113,7 @@ fun PlanDayForm(
     var confirmDelete by remember { mutableStateOf(false) }
 
     FormDialog(
-        title = "$pair · $date",
+        title = "$pair · ${dateText(date)}",
         error = error,
         onDismiss = onClose,
         onSave = {

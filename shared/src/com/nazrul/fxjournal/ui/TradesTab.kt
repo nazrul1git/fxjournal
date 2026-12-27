@@ -64,14 +64,14 @@ fun TradesTab(state: JournalState, viewModel: JournalViewModel, wide: Boolean) {
         val open = { editing = Editing(trade) }
         if (wide) {
             TableRow(
-                listOf(plan.date.toString(), account, "${plan.pair} ${plan.timeframe}", direction, riskRewardText(plan.entry, plan.stopLoss, plan.takeProfit), amount),
+                listOf(dateText(plan.date), account, "${plan.pair} ${plan.timeframe}", direction, riskRewardText(plan.entry, plan.stopLoss, plan.takeProfit), amount),
                 lastColor = color,
                 onClick = open,
             )
         } else {
             RecordCard(onClick = open) {
                 Text("${plan.pair} ${plan.timeframe} · $direction", style = MaterialTheme.typography.titleMedium)
-                Text("${plan.date} · $account · R:R ${riskRewardText(plan.entry, plan.stopLoss, plan.takeProfit)}")
+                Text("${dateText(plan.date)} · $account · R:R ${riskRewardText(plan.entry, plan.stopLoss, plan.takeProfit)}")
                 Text(amount, color = color)
             }
         }

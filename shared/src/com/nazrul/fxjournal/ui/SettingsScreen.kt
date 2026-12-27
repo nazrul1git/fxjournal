@@ -14,7 +14,7 @@ import com.nazrul.fxjournal.presentation.JournalViewModel
 import com.nazrul.fxjournal.res.*
 import org.jetbrains.compose.resources.stringResource
 
-private val tabs = listOf(Res.string.lists, Res.string.tab_backup)
+private val tabs = listOf(Res.string.lists, Res.string.tab_backup, Res.string.tab_time)
 
 @Composable
 fun SettingsScreen(data: AppData, viewModel: JournalViewModel, backup: BackupViewModel, tab: Int, onTab: (Int) -> Unit) {
@@ -31,7 +31,8 @@ fun SettingsScreen(data: AppData, viewModel: JournalViewModel, backup: BackupVie
         ) {
             when (tab) {
                 0 -> ListsTab(data.settings, viewModel)
-                else -> BackupTab(data, backup)
+                1 -> BackupTab(data, backup)
+                else -> TimeTab(backup)
             }
         }
     }

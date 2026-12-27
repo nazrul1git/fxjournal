@@ -7,6 +7,7 @@ import com.nazrul.fxjournal.domain.backup.BackupState
 import com.nazrul.fxjournal.domain.backup.decodeBackup
 import com.nazrul.fxjournal.domain.backup.Preferences
 import com.nazrul.fxjournal.domain.calc.CleanupSchedule
+import com.nazrul.fxjournal.domain.calc.DateFormat
 import com.nazrul.fxjournal.domain.csv.ImportResult
 import com.nazrul.fxjournal.domain.csv.exportCsv
 import com.nazrul.fxjournal.domain.model.Backup
@@ -45,6 +46,14 @@ class BackupViewModel(
     private val platform: Platform,
 ) : ViewModel() {
     val state: StateFlow<BackupState> = manager.status
+    init {
+        // Before anything below asks for today's date.
+        TimeDisplay.load(preferences)
+    }
+
+    fun saveTimeDisplay(offset: Int, format: DateFormat, hours24: Boolean) =
+        TimeDisplay.save(preferences, offset, format, hours24)
+
     private val uiState = MutableStateFlow(BackupUi())
     val ui: StateFlow<BackupUi> = uiState.asStateFlow()
 
