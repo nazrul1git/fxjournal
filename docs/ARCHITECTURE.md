@@ -50,10 +50,11 @@ Older versions are upgraded step by step before restore.
 
 ## Time and date
 
-Settings holds the date format (default 27 Dec 2026), 12/24-hour clock (default 12) and a GMT offset
+Settings holds the date format (default 27/12/26), 12/24-hour clock (default 12) and a GMT offset
 (default +6, Bangladesh). The
-offset decides today's date and converts the kill zones. Auto DST sync (on by default, switch on the
-Dashboard) moves them an hour earlier during US summer time. Stored record dates, CSV files and file
+offset decides today's date and converts sessions and kill zones. Both lists are edited under Lists and
+stored as GMT+6 winter times. DST mode (Auto, Summer, Winter) applies the US, UK or Australian rule
+of each row. Stored record dates, CSV files and file
 names stay in ISO form.
 
 ## Monthly clean-up

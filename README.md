@@ -1,5 +1,7 @@
 # FX Journal
 
+*Idea & concept by Nazrul Islam 🇧🇩*
+
 Trading journal and chart analysis diary for the web (Kotlin/Wasm, Compose Multiplatform), built
 with the Kotlin Toolchain 0.15.0 (no Gradle).
 

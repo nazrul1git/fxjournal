@@ -43,6 +43,22 @@ fun TimeTab(viewModel: BackupViewModel) {
         hours24 = it == "24"
         saved = false
     }
+    // Applied at once, so the Dashboard times change as soon as it is tapped.
+    Choices(
+        stringResource(Res.string.dst_mode),
+        listOf(
+            DstMode.AUTO.name to stringResource(Res.string.dst_auto),
+            DstMode.SUMMER.name to stringResource(Res.string.dst_summer),
+            DstMode.WINTER.name to stringResource(Res.string.dst_winter),
+        ),
+        TimeDisplay.dstMode.name,
+    ) { TimeDisplay.saveDstMode(DstMode.valueOf(it)) }
+    Text(
+        "US: ${stringResource(if (isUsSummerTime(date)) Res.string.dst_summer else Res.string.dst_winter)} · " +
+            "UK: ${stringResource(if (isUkSummerTime(date)) Res.string.dst_summer else Res.string.dst_winter)}",
+        style = MaterialTheme.typography.bodySmall,
+    )
+    Text(stringResource(Res.string.dst_hint), style = MaterialTheme.typography.bodySmall)
     Field(stringResource(Res.string.gmt_offset), offset) {
         offset = it
         saved = false

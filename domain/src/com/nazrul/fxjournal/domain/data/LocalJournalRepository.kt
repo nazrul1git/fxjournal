@@ -16,7 +16,9 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 
 private const val MAX_ACCOUNTS = 10
@@ -36,9 +38,17 @@ class LocalJournalRepository(private val store: LocalStore) : JournalRepository 
             cashFlows = json.decodeFromString<List<CashFlow>>(store.readAll(Stores.CASH_FLOWS)),
             analyses = json.decodeFromString<List<Analysis>>(store.readAll(Stores.ANALYSES)),
             dailyPlans = json.decodeFromString<List<DailyPlan>>(store.readAll(Stores.DAILY_PLANS)),
-            settings = json.decodeFromString<List<AppSettings>>(store.readAll(Stores.SETTINGS)).firstOrNull()
-                ?: AppSettings(),
+            settings = loadSettings(),
         )
+    }
+
+    private suspend fun loadSettings(): AppSettings {
+        val row = json.parseToJsonElement(store.readAll(Stores.SETTINGS)).jsonArray.firstOrNull()?.jsonObject
+            ?: return AppSettings()
+        val settings = json.decodeFromJsonElement<AppSettings>(row)
+        // Settings saved before 1m was dropped from the trade timeframes. Saving adds marketSessions.
+        return if ("marketSessions" in row) settings
+        else settings.copy(tradeTimeframes = settings.tradeTimeframes - "1m")
     }
 
     override suspend fun saveAccount(account: Account) = change { data ->

@@ -122,6 +122,15 @@ data class DailyPlan(
     val lesson: String = "",
 ) : Record
 
+/** Which daylight saving rule moves a session or kill zone. */
+@Serializable enum class DstRule { NONE, US, UK, AUSTRALIA }
+
+/** Minutes after midnight in Bangladesh time (GMT+6), as in winter (no US or UK summer time). */
+@Serializable
+data class TimeWindow(val name: String, val start: Int, val end: Int, val dst: DstRule = DstRule.NONE)
+
+private fun window(name: String, start: Int, end: Int, dst: DstRule) = TimeWindow(name, start * 60, end * 60, dst)
+
 /** User-editable lists and preferences. Never removed by Reset. */
 @Serializable
 data class AppSettings(
@@ -132,7 +141,7 @@ data class AppSettings(
         "NASDAQ", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "GBPJPY",
     ),
     val analysisTimeframes: List<String> = listOf("M", "W", "D", "4H", "1H"),
-    val tradeTimeframes: List<String> = listOf("M", "W", "D", "4H", "1H", "15m", "5m", "1m"),
+    val tradeTimeframes: List<String> = listOf("M", "W", "D", "4H", "1H", "15m", "5m"),
     val trends: List<String> = listOf("Bullish", "Bearish", "Range"),
     val marketStates: List<String> = listOf(
         "FVG", "iFVG", "Consolidation", "Possible Reversal", "Breakout", "Breaker", "Order Block",
@@ -145,6 +154,19 @@ data class AppSettings(
     val mistakeTags: List<String> = listOf(
         "Good trade", "FOMO", "Early exit", "Revenge trade", "Moved SL",
         "Overtrading", "Late entry", "No setup",
+    ),
+    // Sydney's winter entry is its standard time; its summer time falls in the northern winter.
+    val marketSessions: List<TimeWindow> = listOf(
+        window("Sydney", 4, 13, DstRule.AUSTRALIA),
+        window("Tokyo", 6, 15, DstRule.NONE),
+        window("London", 14, 23, DstRule.UK),
+        window("New York", 19, 4, DstRule.US),
+    ),
+    val killZones: List<TimeWindow> = listOf(
+        window("Asian KZ", 7, 11, DstRule.US),
+        window("London KZ", 13, 16, DstRule.US),
+        window("NY KZ", 18, 21, DstRule.US),
+        window("London Close", 21, 23, DstRule.US),
     ),
 )
 

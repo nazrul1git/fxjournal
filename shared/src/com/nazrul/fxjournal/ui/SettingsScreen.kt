@@ -5,10 +5,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nazrul.fxjournal.domain.model.AppData
 import com.nazrul.fxjournal.domain.model.AppSettings
+import com.nazrul.fxjournal.domain.model.DstRule
 import com.nazrul.fxjournal.presentation.BackupViewModel
 import com.nazrul.fxjournal.presentation.JournalViewModel
 import com.nazrul.fxjournal.res.*
@@ -34,6 +36,7 @@ fun SettingsScreen(data: AppData, viewModel: JournalViewModel, backup: BackupVie
                 1 -> BackupTab(data, backup)
                 else -> TimeTab(backup)
             }
+            Credit()
         }
     }
 }
@@ -44,7 +47,8 @@ private fun items(text: String) = text.split(",").map { it.trim() }.filter { it.
 private fun ListsTab(settings: AppSettings, viewModel: JournalViewModel) {
     var pairs by remember { mutableStateOf(settings.pairs.joinToString(", ")) }
     var timeframes by remember { mutableStateOf(settings.tradeTimeframes.joinToString(", ")) }
-    var sessions by remember { mutableStateOf(settings.sessions.joinToString(", ")) }
+    val marketSessions = remember { settings.marketSessions.map(::WindowDraft).toMutableStateList() }
+    val killZones = remember { settings.killZones.map(::WindowDraft).toMutableStateList() }
     var mistakes by remember { mutableStateOf(settings.mistakeTags.joinToString(", ")) }
     var marketStates by remember { mutableStateOf(settings.marketStates.joinToString(", ")) }
     var actions by remember { mutableStateOf(settings.actions.joinToString(", ")) }
@@ -52,6 +56,7 @@ private fun ListsTab(settings: AppSettings, viewModel: JournalViewModel) {
     var message by remember { mutableStateOf<String?>(null) }
 
     val saved = stringResource(Res.string.saved)
+    val badTime = stringResource(Res.string.error_window)
     val empty = stringResource(Res.string.error_list_empty)
     val failed = stringResource(Res.string.error_storage)
 
@@ -60,16 +65,29 @@ private fun ListsTab(settings: AppSettings, viewModel: JournalViewModel) {
         Text(stringResource(Res.string.lists_hint))
         Field(stringResource(Res.string.list_pairs), pairs, lines = 2) { pairs = it }
         Field(stringResource(Res.string.list_trade_timeframes), timeframes) { timeframes = it }
-        Field(stringResource(Res.string.list_sessions), sessions) { sessions = it }
         Field(stringResource(Res.string.list_mistakes), mistakes, lines = 2) { mistakes = it }
         Field(stringResource(Res.string.list_market_states), marketStates, lines = 2) { marketStates = it }
         Field(stringResource(Res.string.list_actions), actions) { actions = it }
         Field(stringResource(Res.string.list_premium_discount), zones) { zones = it }
+        HorizontalDivider()
+        Text(stringResource(Res.string.windows_hint), style = MaterialTheme.typography.bodySmall)
+        WindowsEditor(stringResource(Res.string.sessions), marketSessions, DstRule.NONE)
+        HorizontalDivider()
+        WindowsEditor(stringResource(Res.string.kill_zones), killZones, DstRule.US)
         Button(onClick = {
+            val sessionRows = marketSessions.mapNotNull { it.toWindow() }
+            val zoneRows = killZones.mapNotNull { it.toWindow() }
+            if (sessionRows.size != marketSessions.size || zoneRows.size != killZones.size) {
+                message = badTime
+                return@Button
+            }
             val next = settings.copy(
                 pairs = items(pairs),
                 tradeTimeframes = items(timeframes),
-                sessions = items(sessions),
+                // The trade form's Session choices are the kill zone names.
+                sessions = zoneRows.map { it.name }.distinct(),
+                marketSessions = sessionRows,
+                killZones = zoneRows,
                 mistakeTags = items(mistakes),
                 marketStates = items(marketStates),
                 actions = items(actions),

@@ -81,7 +81,6 @@
     <string name="saved">Saved.</string>
     <string name="list_pairs">Pairs</string>
     <string name="list_trade_timeframes">Trade timeframes</string>
-    <string name="list_sessions">Sessions</string>
     <string name="list_mistakes">Mistake / emotion tags</string>
     <string name="error_name_required">Enter a name.</string>
     <string name="error_name_taken">That name is already used.</string>
@@ -252,7 +251,17 @@
     <string name="gmt_wrong">Enter a value from -12 to +14, such as +6 or +5:30.</string>
     <string name="day_off">Off</string>
     <string name="sessions">Sessions</string>
-    <string name="auto_dst">Auto DST sync</string>
+    <string name="dst_mode">Daylight saving (DST)</string>
+    <string name="dst_auto">Auto sync</string>
+    <string name="dst_summer">Summer time</string>
+    <string name="dst_winter">Winter time</string>
+    <string name="dst_hint">Auto follows the US, UK and Australian dates. In winter, Auto and Winter show the same US and UK times.</string>
+    <string name="start_time">Start</string>
+    <string name="end_time">End</string>
+    <string name="add_row">Add</string>
+    <string name="error_window">Each row needs a name and times such as 7:00 PM or 19:00.</string>
+    <string name="windows_hint">Times are Bangladesh time (GMT+6) in winter. The Dashboard applies DST and your GMT offset.</string>
+    <string name="credit">Idea &amp; concept by Nazrul Islam</string>
     <string-array name="month_names">
         <item>January</item>
         <item>February</item>

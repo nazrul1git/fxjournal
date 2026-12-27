@@ -15,6 +15,9 @@ import com.nazrul.fxjournal.domain.calc.*
 import com.nazrul.fxjournal.domain.model.Account
 import com.nazrul.fxjournal.domain.model.Decimal
 import com.nazrul.fxjournal.presentation.*
+import com.nazrul.fxjournal.domain.model.AppSettings
+import com.nazrul.fxjournal.domain.model.TimeWindow
+import kotlinx.datetime.LocalDate
 import com.nazrul.fxjournal.res.*
 import kotlin.math.roundToLong
 import org.jetbrains.compose.resources.stringArrayResource
@@ -108,7 +111,7 @@ private fun Overview(state: JournalState, accounts: List<Account>, trades: List<
         GroupTable(stringResource(Res.string.by_session), statisticsBy(trades) { it.trade.plan.session ?: none })
         GroupTable(stringResource(Res.string.by_mistake), statisticsBy(trades) { it.trade.plan.mistakeTag ?: none })
     }
-    KillZoneCard()
+    KillZoneCard(state.data.settings)
 }
 
 @Composable
@@ -132,22 +135,27 @@ private fun GroupTable(title: String, groups: Map<String, Stats>) {
 }
 
 @Composable
-private fun KillZoneCard() {
+private fun KillZoneCard(settings: AppSettings) {
     val date = today()
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Heading(stringResource(Res.string.sessions))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.auto_dst), Modifier.weight(1f))
-                Switch(checked = TimeDisplay.autoDst, onCheckedChange = TimeDisplay::saveAutoDst)
-            }
-            Text(
-                "${stringResource(Res.string.kill_zones)} · ${formatGmtOffset(TimeDisplay.offsetMinutes)}",
-                style = MaterialTheme.typography.titleSmall,
-            )
-            killZones(date, TimeDisplay.offsetMinutes, TimeDisplay.autoDst).forEach {
-                Text("${it.name}: ${timeText(it.start)} – ${timeText(it.end)}")
-            }
+            Text(formatGmtOffset(TimeDisplay.offsetMinutes), style = MaterialTheme.typography.labelMedium)
+            Windows(settings.marketSessions, date)
+            Spacer(Modifier.height(8.dp))
+            Heading(stringResource(Res.string.kill_zones))
+            Windows(settings.killZones, date)
+        }
+    }
+}
+
+@Composable
+private fun Windows(windows: List<TimeWindow>, date: LocalDate) {
+    windows.forEach { window ->
+        val (start, end) = sessionTimes(window, date, TimeDisplay.offsetMinutes, TimeDisplay.dstMode)
+        Row {
+            Text(window.name, Modifier.weight(1f))
+            Text("${timeText(start)} – ${timeText(end)}")
         }
     }
 }

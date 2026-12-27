@@ -1,4 +1,5 @@
 import com.nazrul.fxjournal.domain.calc.*
+import com.nazrul.fxjournal.domain.model.AppSettings
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,8 +17,9 @@ class DatesAndReportsTest {
         assertTrue(isUsSummerTime(date("2026-03-08")))
         assertTrue(isUsSummerTime(date("2026-10-31")))
         assertFalse(isUsSummerTime(date("2026-11-01")))
-        assertEquals(LocalTime(13, 0), killZones(date("2026-01-05"))[1].start)
-        assertEquals(LocalTime(12, 0), killZones(date("2026-07-06"))[1].start)
+        val london = AppSettings().killZones[1]
+        assertEquals(LocalTime(13, 0), sessionTimes(london, date("2026-01-05"), 360, DstMode.AUTO).first)
+        assertEquals(LocalTime(12, 0), sessionTimes(london, date("2026-07-06"), 360, DstMode.AUTO).first)
     }
 
     private val trades = closedTrades(
@@ -56,14 +58,28 @@ class DatesAndReportsTest {
         assertEquals(date("2026-03-02"), month.worstDay?.date)
         assertEquals(money("-20"), month.weekTotals[date("2026-03-02")])
     }
-
     @Test fun timeZonesAndFormats() {
-        assertEquals(330, com.nazrul.fxjournal.domain.calc.parseGmtOffset("GMT+5:30"))
-        assertEquals(-210, com.nazrul.fxjournal.domain.calc.parseGmtOffset("-3.5"))
-        assertEquals(null, com.nazrul.fxjournal.domain.calc.parseGmtOffset("+15"))
-        val day = date("2026-12-07")
-        assertEquals("7 Dec 2026", com.nazrul.fxjournal.domain.calc.formatDate(day, com.nazrul.fxjournal.domain.calc.DateFormat.D_MON_Y))
-        val london = com.nazrul.fxjournal.domain.calc.killZones(day, 0).first()
-        assertEquals("1:00 AM", com.nazrul.fxjournal.domain.calc.formatTime(london.start, false))
+        assertEquals(330, parseGmtOffset("GMT+5:30"))
+        assertEquals(-210, parseGmtOffset("-3.5"))
+        assertEquals(null, parseGmtOffset("+15"))
+        assertEquals("07/12/26", formatDate(date("2026-12-07"), DateFormat.DMY_SHORT))
+        assertEquals(19 * 60, parseTime("7:00 PM"))
+        assertEquals(0, parseTime("12 AM"))
+        assertEquals(null, parseTime("24:00"))
+    }
+
+    @Test fun sessionTimesFollowDst() {
+        val (sydney, tokyo, london, newYork) = AppSettings().marketSessions
+        fun start(window: com.nazrul.fxjournal.domain.model.TimeWindow, day: String, mode: DstMode = DstMode.AUTO) =
+            formatTime(sessionTimes(window, date(day), 360, mode).first, true)
+
+        assertEquals("03:00", start(sydney, "2026-12-27"))
+        assertEquals("04:00", start(sydney, "2027-06-01"))
+        assertEquals("06:00", start(tokyo, "2027-06-01"))
+        // US summer time has started, UK summer time has not.
+        assertEquals("14:00", start(london, "2027-03-20"))
+        assertEquals("18:00", start(newYork, "2027-03-20"))
+        assertEquals("13:00", start(london, "2027-03-28"))
+        assertEquals("18:00", start(newYork, "2026-12-27", DstMode.SUMMER))
     }
 }

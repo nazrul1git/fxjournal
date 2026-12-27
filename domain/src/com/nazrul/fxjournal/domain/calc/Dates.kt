@@ -1,6 +1,8 @@
 package com.nazrul.fxjournal.domain.calc
 
 import kotlinx.datetime.DateTimeUnit
+import com.nazrul.fxjournal.domain.model.DstRule
+import com.nazrul.fxjournal.domain.model.TimeWindow
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -23,13 +25,14 @@ fun localTime(epochMillis: Long, offsetMinutes: Int): LocalTime {
     return LocalTime((minutes / 60).toInt(), (minutes % 60).toInt())
 }
 
-enum class DateFormat { YMD, DMY, MDY, D_MON_Y }
+enum class DateFormat { DMY_SHORT, YMD, DMY, MDY, D_MON_Y }
 
 private val shortMonths = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 private fun two(value: Int) = value.toString().padStart(2, '0')
 
 fun formatDate(date: LocalDate, format: DateFormat): String = when (format) {
+    DateFormat.DMY_SHORT -> "${two(date.day)}/${two(date.month.number)}/${two(date.year % 100)}"
     DateFormat.YMD -> date.toString()
     DateFormat.DMY -> "${two(date.day)}/${two(date.month.number)}/${date.year}"
     DateFormat.MDY -> "${two(date.month.number)}/${two(date.day)}/${date.year}"
@@ -73,21 +76,53 @@ fun isUsSummerTime(date: LocalDate): Boolean {
     return date >= firstSunday(3).plus(7, DateTimeUnit.DAY) && date < firstSunday(11)
 }
 
-data class KillZone(val name: String, val start: LocalTime, val end: LocalTime)
+private fun sunday(year: Int, month: Int, number: Int): LocalDate {
+    val first = LocalDate(year, month, 1)
+    return first.plus((7 - first.dayOfWeek.isoDayNumber) % 7 + 7 * (number - 1), DateTimeUnit.DAY)
+}
 
-/** Kill zones are fixed in Bangladesh time and converted to [offsetMinutes]. */
-fun killZones(date: LocalDate, offsetMinutes: Int = DHAKA_OFFSET_MINUTES, autoDst: Boolean = true): List<KillZone> {
-    // Without auto DST sync the winter (standard) times are used all year.
-    val shift = if (autoDst && isUsSummerTime(date)) 1 else 0
-    fun at(hour: Int): LocalTime {
-        val minutes = ((hour - shift) * 60 + offsetMinutes - DHAKA_OFFSET_MINUTES).mod(24 * 60)
+/** UK summer time: from the last Sunday of March until the last Sunday of October. */
+fun isUkSummerTime(date: LocalDate): Boolean {
+    fun lastSunday(month: Int) = LocalDate(date.year, month, 31).let { it.minus(it.dayOfWeek.isoDayNumber % 7, DateTimeUnit.DAY) }
+    return date >= lastSunday(3) && date < lastSunday(10)
+}
+
+/** Sydney summer time: from the first Sunday of October until the first Sunday of April. */
+fun isAustraliaSummerTime(date: LocalDate): Boolean =
+    date >= sunday(date.year, 10, 1) || date < sunday(date.year, 4, 1)
+
+/** AUTO follows the calendar; the others force northern summer or winter. */
+enum class DstMode { AUTO, SUMMER, WINTER }
+
+/** Minutes to add to a winter time of [rule] on [date]. */
+fun dstShift(rule: DstRule, date: LocalDate, mode: DstMode): Int {
+    val earlier = when (rule) {
+        DstRule.NONE -> false
+        DstRule.US -> mode == DstMode.SUMMER || (mode == DstMode.AUTO && isUsSummerTime(date))
+        DstRule.UK -> mode == DstMode.SUMMER || (mode == DstMode.AUTO && isUkSummerTime(date))
+        DstRule.AUSTRALIA -> mode == DstMode.WINTER || (mode == DstMode.AUTO && isAustraliaSummerTime(date))
+    }
+    return if (earlier) -60 else 0
+}
+
+/** A session's start and end on [date], shown at [offsetMinutes] from GMT. */
+fun sessionTimes(window: TimeWindow, date: LocalDate, offsetMinutes: Int, mode: DstMode): Pair<LocalTime, LocalTime> {
+    fun at(base: Int): LocalTime {
+        val minutes = (base + dstShift(window.dst, date, mode) + offsetMinutes - DHAKA_OFFSET_MINUTES).mod(24 * 60)
         return LocalTime(minutes / 60, minutes % 60)
     }
-    fun zone(name: String, start: Int, end: Int) = KillZone(name, at(start), at(end))
-    return listOf(
-        zone("Asian KZ", 7, 11),
-        zone("London KZ", 13, 16),
-        zone("NY KZ", 18, 21),
-        zone("London Close", 21, 23),
-    )
+    return at(window.start) to at(window.end)
+}
+
+/** "7:00 PM", "19:00" or "7" as minutes after midnight; null if it is not a time. */
+fun parseTime(text: String): Int? {
+    val match = Regex("(\\d{1,2})(?::(\\d{2}))? ?(AM|PM)?").matchEntire(text.trim().uppercase()) ?: return null
+    val (hourText, minuteText, half) = match.destructured
+    var hour = hourText.toInt()
+    val minute = minuteText.ifEmpty { "0" }.toInt()
+    if (half.isNotEmpty()) {
+        if (hour !in 1..12) return null
+        hour = hour % 12 + if (half == "PM") 12 else 0
+    }
+    return if (hour in 0..23 && minute in 0..59) hour * 60 + minute else null
 }
