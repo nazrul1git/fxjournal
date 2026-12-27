@@ -114,6 +114,25 @@ fun sessionTimes(window: TimeWindow, date: LocalDate, offsetMinutes: Int, mode: 
     return at(window.start) to at(window.end)
 }
 
+private val weekend = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
+
+/** The forex week: nothing that would start on a Saturday or Sunday (Bangladesh time) runs. */
+fun isRunning(window: TimeWindow, epochMillis: Long, mode: DstMode): Boolean {
+    val today = localDate(epochMillis)
+    val now = localTime(epochMillis, DHAKA_OFFSET_MINUTES).let { it.hour * 60 + it.minute }
+    // A window that runs past midnight may have started yesterday.
+    return listOf(today, today.minus(1, DateTimeUnit.DAY)).any { day ->
+        val shift = dstShift(window.dst, day, mode)
+        val start = window.start + shift
+        val length = (window.end - window.start).mod(24 * 60)
+        val since = now - start + if (day == today) 0 else 24 * 60
+        day.dayOfWeek !in weekend && since >= 0 && since < length
+    }
+}
+
+/** True on Saturday and Sunday in Bangladesh, apart from sessions still running from Friday. */
+fun isWeekend(epochMillis: Long): Boolean = localDate(epochMillis).dayOfWeek in weekend
+
 /** "7:00 PM", "19:00" or "7" as minutes after midnight; null if it is not a time. */
 fun parseTime(text: String): Int? {
     val match = Regex("(\\d{1,2})(?::(\\d{2}))? ?(AM|PM)?").matchEntire(text.trim().uppercase()) ?: return null

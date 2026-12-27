@@ -262,6 +262,8 @@
     <string name="error_window">Each row needs a name and times such as 7:00 PM or 19:00.</string>
     <string name="windows_hint">Times are Bangladesh time (GMT+6) in winter. The Dashboard applies DST and your GMT offset.</string>
     <string name="credit">Idea &amp; concept by Nazrul Islam</string>
+    <string name="time_now">Now</string>
+    <string name="weekend_closed">Weekend: market closed</string>
     <string-array name="month_names">
         <item>January</item>
         <item>February</item>

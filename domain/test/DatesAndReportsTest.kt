@@ -82,4 +82,19 @@ class DatesAndReportsTest {
         assertEquals("13:00", start(london, "2027-03-28"))
         assertEquals("18:00", start(newYork, "2026-12-27", DstMode.SUMMER))
     }
+
+    @Test fun runningWindows() {
+        val (sydney, tokyo, london, newYork) = AppSettings().marketSessions
+        // Epoch milliseconds of a Bangladesh date and hour.
+        fun at(day: String, hour: Int) = date(day).toEpochDays() * 86_400_000L + (hour - 6) * 3_600_000L
+        fun running(time: Long) = listOf(sydney, tokyo, london, newYork).filter { isRunning(it, time, DstMode.AUTO) }.map { it.name }
+
+        // Monday 2026-12-28: several sessions at once.
+        assertEquals(listOf("Sydney", "Tokyo"), running(at("2026-12-28", 7)))
+        assertEquals(listOf("London", "New York"), running(at("2026-12-28", 20)))
+        // Sunday is closed; Friday's New York session still runs early on Saturday.
+        assertEquals(emptyList<String>(), running(at("2026-12-27", 20)))
+        assertEquals(listOf("New York"), running(at("2027-01-02", 2)))
+        assertEquals(emptyList<String>(), running(at("2026-12-28", 2)))
+    }
 }

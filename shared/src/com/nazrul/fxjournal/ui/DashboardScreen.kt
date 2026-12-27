@@ -18,6 +18,10 @@ import com.nazrul.fxjournal.presentation.*
 import com.nazrul.fxjournal.domain.model.AppSettings
 import com.nazrul.fxjournal.domain.model.TimeWindow
 import kotlinx.datetime.LocalDate
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import kotlinx.coroutines.delay
 import com.nazrul.fxjournal.res.*
 import kotlin.math.roundToLong
 import org.jetbrains.compose.resources.stringArrayResource
@@ -136,26 +140,49 @@ private fun GroupTable(title: String, groups: Map<String, Stats>) {
 
 @Composable
 private fun KillZoneCard(settings: AppSettings) {
-    val date = today()
+    // Re-read every 15 seconds so the highlight moves on by itself.
+    val time by produceState(now()) {
+        while (true) {
+            delay(15_000)
+            value = now()
+        }
+    }
+    val date = localDate(time, TimeDisplay.offsetMinutes)
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Heading(stringResource(Res.string.sessions))
-            Text(formatGmtOffset(TimeDisplay.offsetMinutes), style = MaterialTheme.typography.labelMedium)
-            Windows(settings.marketSessions, date)
+            Text(
+                "${stringResource(Res.string.time_now)} ${timeText(localTime(time, TimeDisplay.offsetMinutes))} · " +
+                    formatGmtOffset(TimeDisplay.offsetMinutes),
+                style = MaterialTheme.typography.labelMedium,
+            )
+            if (isWeekend(time)) {
+                Text(stringResource(Res.string.weekend_closed), color = MaterialTheme.colorScheme.error)
+            }
+            Windows(settings.marketSessions, date, time)
             Spacer(Modifier.height(8.dp))
             Heading(stringResource(Res.string.kill_zones))
-            Windows(settings.killZones, date)
+            Windows(settings.killZones, date, time)
         }
     }
 }
 
+/** Every session or kill zone that is running now is highlighted, however many there are. */
 @Composable
-private fun Windows(windows: List<TimeWindow>, date: LocalDate) {
+private fun Windows(windows: List<TimeWindow>, date: LocalDate, time: Long) {
     windows.forEach { window ->
         val (start, end) = sessionTimes(window, date, TimeDisplay.offsetMinutes, TimeDisplay.dstMode)
-        Row {
-            Text(window.name, Modifier.weight(1f))
-            Text("${timeText(start)} – ${timeText(end)}")
+        val running = isRunning(window, time, TimeDisplay.dstMode)
+        val colors = MaterialTheme.colorScheme
+        val color = if (running) colors.onPrimary else Color.Unspecified
+        val weight = if (running) FontWeight.Bold else null
+        Row(
+            Modifier.fillMaxWidth()
+                .background(if (running) colors.primary else Color.Transparent, RoundedCornerShape(8.dp))
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+        ) {
+            Text(if (running) "● ${window.name}" else window.name, Modifier.weight(1f), color = color, fontWeight = weight)
+            Text("${timeText(start)} – ${timeText(end)}", color = color, fontWeight = weight)
         }
     }
 }
