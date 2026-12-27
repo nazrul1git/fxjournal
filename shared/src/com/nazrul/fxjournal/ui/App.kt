@@ -68,6 +68,7 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
     state.status.actionError?.let { MessageDialog(errorText(it), viewModel::clearError) }
 
     BackupDialogs(backup)
+    if (!state.status.loading && !state.status.loadFailed) CleanupDialog(state.data, backup)
 
     fun open(section: Section) {
         navigation.navigate(section.route) {

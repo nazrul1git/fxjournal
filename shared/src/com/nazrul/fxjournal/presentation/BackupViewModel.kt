@@ -7,6 +7,8 @@ import com.nazrul.fxjournal.domain.backup.BackupManager
 import com.nazrul.fxjournal.domain.backup.BackupState
 import com.nazrul.fxjournal.domain.backup.Preferences
 import com.nazrul.fxjournal.domain.backup.RemoteBackup
+import com.nazrul.fxjournal.domain.calc.monthKey
+import com.nazrul.fxjournal.domain.calc.monthStart
 import com.nazrul.fxjournal.domain.csv.ImportResult
 import com.nazrul.fxjournal.domain.csv.exportCsv
 import com.nazrul.fxjournal.domain.model.Backup
@@ -23,6 +25,10 @@ import kotlinx.coroutines.launch
 
 private const val AUTO_BACKUP_DELAY_MS = 60_000L
 private const val CLIENT_ID_KEY = "google.clientId"
+private const val CLEANUP_OFF = "cleanup.off"
+private const val CLEANUP_DONE = "cleanup.done"
+
+data class CleanupSettings(val enabled: Boolean, val doneMonth: String)
 
 /** A backup the user is about to restore. [remote] is null for a local snapshot. */
 data class RestorePreview(val backup: Backup, val remote: RemoteBackup?)
@@ -56,6 +62,41 @@ class BackupViewModel(
                 backupNow()
             }
         }
+    }
+
+    private val cleanupState = MutableStateFlow(
+        CleanupSettings(
+            enabled = preferences[CLEANUP_OFF] == null,
+            // The first clean-up is on the 1st after the app is first opened with this feature.
+            doneMonth = preferences[CLEANUP_DONE] ?: monthKey(today()).also { preferences[CLEANUP_DONE] = it },
+        ),
+    )
+    val cleanup: StateFlow<CleanupSettings> = cleanupState.asStateFlow()
+
+    fun setCleanupEnabled(enabled: Boolean) {
+        preferences[CLEANUP_OFF] = if (enabled) null else "1"
+        // Turning it back on must not delete at once.
+        if (enabled) markCleanupDone()
+        cleanupState.value = cleanupState.value.copy(enabled = enabled)
+    }
+
+    /** Saves a CSV file of every group that has records, and returns how many files. */
+    fun downloadAll(): Int {
+        val data = repository.data.value
+        val groups = DataGroup.entries.filter { exportCsv(it, data).trim().lines().size > 1 }
+        groups.forEach { export(it, "fxjournal-${it.name.lowercase()}-${today()}.csv") }
+        return groups.size
+    }
+
+    fun cleanOldRecords() = attempt {
+        manager.cleanBefore(monthStart(today()))
+        markCleanupDone()
+    }
+
+    private fun markCleanupDone() {
+        val month = monthKey(today())
+        preferences[CLEANUP_DONE] = month
+        cleanupState.value = cleanupState.value.copy(doneMonth = month)
     }
 
     fun setClientId(value: String) {

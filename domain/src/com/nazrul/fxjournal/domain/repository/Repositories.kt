@@ -2,6 +2,7 @@ package com.nazrul.fxjournal.domain.repository
 
 import com.nazrul.fxjournal.domain.model.*
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.datetime.LocalDate
 
 /** The record groups that can be imported, exported and reset on their own. */
 enum class DataGroup { TRADES, ORDERS, CASH_FLOWS, ANALYSES, DAILY_PLANS }
@@ -41,6 +42,9 @@ interface JournalRepository {
 
     /** Import: adds records in one transaction. Settings are not touched. */
     suspend fun addAll(additions: AppData)
+
+    /** Monthly clean-up: carries balances forward and removes older records in one transaction. */
+    suspend fun cleanBefore(cutoff: LocalDate, now: Long)
 
     /** Deletes one group of records. Settings and accounts stay. */
     suspend fun reset(group: DataGroup)

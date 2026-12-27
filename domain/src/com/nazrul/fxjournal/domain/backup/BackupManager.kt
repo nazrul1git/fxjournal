@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 
@@ -205,6 +206,14 @@ class BackupManager(
                 preferences[SEEN] = maxOf(from.createdAt, preferences[SEEN]?.toLongOrNull() ?: 0).toString()
                 state.update { it.copy(conflict = null) }
             }
+        }
+    }
+
+    /** A snapshot of everything is saved before the older records go. */
+    suspend fun cleanBefore(cutoff: LocalDate) {
+        mutex.withLock {
+            snapshot()
+            repository.cleanBefore(cutoff, now())
         }
     }
 

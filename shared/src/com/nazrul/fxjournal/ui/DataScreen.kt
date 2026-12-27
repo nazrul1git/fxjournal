@@ -38,6 +38,8 @@ fun DataTab(data: AppData, viewModel: BackupViewModel) {
     val done = stringResource(Res.string.imported)
     val resetDone = stringResource(Res.string.reset_done)
 
+    CleanupSwitch(viewModel)
+
     Choices(
         stringResource(Res.string.data_group),
         DataGroup.entries.map { it.name to groupName(it) },

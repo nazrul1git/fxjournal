@@ -1,6 +1,8 @@
 package com.nazrul.fxjournal.domain.data
 
+import com.nazrul.fxjournal.domain.calc.cleanedBefore
 import com.nazrul.fxjournal.domain.model.*
+import kotlinx.datetime.LocalDate
 import com.nazrul.fxjournal.domain.repository.DataGroup
 import com.nazrul.fxjournal.domain.repository.InputError
 import com.nazrul.fxjournal.domain.repository.InputException
@@ -112,6 +114,21 @@ class LocalJournalRepository(private val store: LocalStore) : JournalRepository 
             analyses = data.analyses + additions.analyses,
             dailyPlans = data.dailyPlans + additions.dailyPlans,
         )
+    }
+
+    override suspend fun cleanBefore(cutoff: LocalDate, now: Long) = change { data ->
+        val next = data.cleanedBefore(cutoff, now)
+        fun <T : Record> removed(store: String, before: List<T>, after: List<T>): List<WriteOp> {
+            val kept = after.map { it.id }.toSet()
+            return before.filterNot { it.id in kept }.map { remove(store, it.id) }
+        }
+        val ops = removed(Stores.TRADES, data.trades, next.trades) +
+            removed(Stores.ORDERS, data.orders, next.orders) +
+            removed(Stores.CASH_FLOWS, data.cashFlows, next.cashFlows) +
+            removed(Stores.ANALYSES, data.analyses, next.analyses) +
+            removed(Stores.DAILY_PLANS, data.dailyPlans, next.dailyPlans) +
+            next.accounts.filterNot { it in data.accounts }.map { put(Stores.ACCOUNTS, it) }
+        ops to next
     }
 
     override suspend fun reset(group: DataGroup) = change { data ->
