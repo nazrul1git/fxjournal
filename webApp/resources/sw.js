@@ -6,6 +6,12 @@ self.addEventListener('install', event => {
         const files = await (await fetch('precache.json', { cache: 'reload' })).json();
         const cache = await caches.open(CACHE);
         await cache.addAll(files.map(file => new Request(file, { cache: 'reload' })));
+        // Releases without update.js cannot show the Update button, so they are replaced at once.
+        for (const name of await caches.keys()) {
+            if (!name.startsWith('fxjournal-') || name === CACHE) continue;
+            const old = await caches.open(name);
+            if (!(await old.match('update.js'))) await self.skipWaiting();
+        }
     })());
 });
 

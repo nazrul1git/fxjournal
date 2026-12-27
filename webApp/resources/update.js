@@ -39,13 +39,16 @@
     navigator.serviceWorker.register('sw.js').then(registration => {
         // A version that finished downloading earlier.
         if (registration.waiting && navigator.serviceWorker.controller) notice(registration.waiting);
-        registration.addEventListener('updatefound', () => {
-            const worker = registration.installing;
+        const watch = worker => {
+            if (!worker) return;
             worker.addEventListener('statechange', () => {
                 // Without a controller this is the first visit, not an update.
                 if (worker.state === 'installed' && navigator.serviceWorker.controller) notice(worker);
             });
-        });
+        };
+        // The download may have started before this script was listening.
+        watch(registration.installing);
+        registration.addEventListener('updatefound', () => watch(registration.installing));
         const check = () => registration.update().catch(() => {});
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') check();
