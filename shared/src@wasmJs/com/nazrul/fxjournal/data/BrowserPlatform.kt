@@ -33,18 +33,19 @@ private fun listenHidden(action: () -> Unit): Unit =
 private fun download(name: String, text: String): Unit = js(
     """{
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' }));
+    const csv = name.endsWith('.csv');
+    link.href = URL.createObjectURL(new Blob([(csv ? '\uFEFF' : '') + text], { type: csv ? 'text/csv;charset=utf-8' : 'application/json' }));
     link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }""",
 )
 
-private fun chooseFile(onText: (String) -> Unit): Unit = js(
+private fun chooseFile(accept: String, onText: (String) -> Unit): Unit = js(
     """{
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.csv,text/csv';
+    input.accept = accept;
     input.onchange = () => { if (input.files.length) input.files[0].text().then(text => onText(text)); };
     input.click();
 }""",
@@ -53,5 +54,5 @@ private fun chooseFile(onText: (String) -> Unit): Unit = js(
 class BrowserPlatform : Platform {
     override fun onHidden(action: () -> Unit) = listenHidden(action)
     override fun saveTextFile(name: String, text: String) = download(name, text)
-    override fun pickTextFile(onText: (String) -> Unit) = chooseFile(onText)
+    override fun pickTextFile(accept: String, onText: (String) -> Unit) = chooseFile(accept, onText)
 }

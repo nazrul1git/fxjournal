@@ -1,11 +1,14 @@
 package com.nazrul.fxjournal.ui
 
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nazrul.fxjournal.domain.backup.recordCounts
 import com.nazrul.fxjournal.domain.calc.dhakaDate
+import com.nazrul.fxjournal.domain.model.AppData
 import com.nazrul.fxjournal.presentation.BackupViewModel
 import com.nazrul.fxjournal.res.*
 import org.jetbrains.compose.resources.stringResource
@@ -35,11 +38,24 @@ fun BackupDialogs(viewModel: BackupViewModel) {
 }
 
 @Composable
-fun BackupTab(viewModel: BackupViewModel) {
+fun BackupTab(data: AppData, viewModel: BackupViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val links = LocalUriHandler.current
 
     Text(stringResource(Res.string.data_warning), color = MaterialTheme.colorScheme.error)
+    Text(stringResource(Res.string.full_backup), style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(Res.string.full_backup_hint))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { viewModel.downloadBackup() }) { Text(stringResource(Res.string.download_backup)) }
+        OutlinedButton(onClick = { viewModel.restoreFromFile() }) { Text(stringResource(Res.string.restore_file)) }
+    }
+
+    HorizontalDivider()
+    DataSection(data, viewModel)
+
+    HorizontalDivider()
+    CleanupSwitch(viewModel)
+
     Text(stringResource(Res.string.snapshots), style = MaterialTheme.typography.titleLarge)
     Text(stringResource(Res.string.snapshots_hint))
     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

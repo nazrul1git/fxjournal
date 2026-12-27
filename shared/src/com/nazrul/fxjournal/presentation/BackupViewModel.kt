@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nazrul.fxjournal.domain.backup.BackupManager
 import com.nazrul.fxjournal.domain.backup.BackupState
+import com.nazrul.fxjournal.domain.backup.decodeBackup
 import com.nazrul.fxjournal.domain.backup.Preferences
 import com.nazrul.fxjournal.domain.calc.monthKey
 import com.nazrul.fxjournal.domain.calc.monthStart
@@ -71,12 +72,13 @@ class BackupViewModel(
         cleanupState.value = cleanupState.value.copy(enabled = enabled)
     }
 
-    /** Saves a CSV file of every group that has records, and returns how many files. */
+    /** Saves the full backup and a CSV file of every group that has records; returns how many files. */
     fun downloadAll(): Int {
         val data = repository.data.value
         val groups = DataGroup.entries.filter { exportCsv(it, data).trim().lines().size > 1 }
+        downloadBackup()
         groups.forEach { export(it, "fxjournal-${it.name.lowercase()}-${today()}.csv") }
-        return groups.size
+        return groups.size + 1
     }
 
     fun cleanOldRecords() = attempt {
@@ -114,7 +116,14 @@ class BackupViewModel(
 
     fun export(group: DataGroup, fileName: String) = platform.saveTextFile(fileName, exportCsv(group, repository.data.value))
 
-    fun pickFile(onText: (String) -> Unit) = platform.pickTextFile(onText)
+    fun pickCsv(onText: (String) -> Unit) = platform.pickTextFile(".csv,text/csv", onText)
+
+    fun downloadBackup() = platform.saveTextFile("fxjournal-backup-${today()}.json", manager.exportFile())
+
+    /** The file is checked first; nothing changes until the user confirms the preview. */
+    fun restoreFromFile() = platform.pickTextFile(".json,application/json") { text ->
+        attempt { preview(decodeBackup(text)) }
+    }
 
     /** A snapshot is saved before the import changes anything. */
     fun import(result: ImportResult, onDone: () -> Unit) = attempt {

@@ -45,6 +45,7 @@ Older versions are upgraded step by step before restore.
   SHA-256 checksum, data.
 - It is saved about a minute after the last change, when the tab goes to the background, and before
   every restore, reset, import or clean-up.
+- A full backup file (same JSON) can be downloaded and restored under More → Backup.
 - There is no cloud backup. Google Drive backup was removed on 27 December 2026 (see git history).
 
 ## Monthly clean-up

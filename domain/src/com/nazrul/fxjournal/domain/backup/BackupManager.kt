@@ -58,6 +58,9 @@ class BackupManager(
         refreshSnapshots()
     }
 
+    /** The whole app data as one backup file. */
+    fun exportFile(): String = encodeBackup(repository.data.value, now(), deviceName)
+
     /** Saves a snapshot and records a failure instead of throwing. Safe to call at any time. */
     suspend fun run() = mutex.withLock {
         try {

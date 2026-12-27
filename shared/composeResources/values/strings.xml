@@ -75,7 +75,7 @@
     <string name="empty_accounts">No accounts yet. Add one to start your journal.</string>
     <string name="loading">Loading…</string>
     <string name="load_failed">Could not open the browser storage. Private browsing can block it.</string>
-    <string name="data_warning">Your data is stored only in this browser. Clearing browser data deletes it, including snapshots. To keep a copy outside the browser, export CSV files under Data.</string>
+    <string name="data_warning">Your data is stored only in this browser. Clearing browser data deletes it, including snapshots. To keep a copy outside the browser, download a backup file under Backup.</string>
     <string name="lists">Lists</string>
     <string name="lists_hint">Separate items with commas.</string>
     <string name="saved">Saved.</string>
@@ -192,7 +192,6 @@
     <string name="list_premium_discount">Premium / discount</string>
     <string name="error_duplicate">A record for this date and pair already exists.</string>
     <string name="tab_backup">Backup</string>
-    <string name="tab_data">Data</string>
     <string name="restore">Restore</string>
     <string name="restore_confirm">Replace everything on this device with this backup? A snapshot of the current data is saved first.</string>
     <string name="records">records</string>
@@ -226,7 +225,7 @@
     <string name="reset_type">Type RESET to confirm.</string>
     <string name="not_in_file">not in file</string>
     <string name="cleanup_title">Monthly clean-up</string>
-    <string name="cleanup_text">Records from earlier months will be deleted from this browser. Each account balance is carried forward as its new starting balance. Accounts, lists, open trades and pending orders stay. First download the CSV files.</string>
+    <string name="cleanup_text">Records from earlier months will be deleted from this browser. Each account balance is carried forward as its new starting balance. Accounts, lists, open trades and pending orders stay. First download the files.</string>
     <string name="cleanup_check">Check your Downloads folder before deleting. If the browser asks, allow multiple downloads. Files expected:</string>
     <string name="cleanup_download">Download files</string>
     <string name="cleanup_delete">I have the files: delete</string>
@@ -234,6 +233,11 @@
     <string name="cleanup_turn_off">Turn off monthly clean-up</string>
     <string name="cleanup_setting">Monthly auto-delete</string>
     <string name="cleanup_hint">From the 1st of each month, the app offers to save CSV files and then delete records of earlier months. Balances are carried forward. Do not import those files again, or the amounts count twice.</string>
+    <string name="full_backup">Backup file</string>
+    <string name="full_backup_hint">Everything in one file: accounts, records and lists. Keep it somewhere safe.</string>
+    <string name="download_backup">Download backup</string>
+    <string name="restore_file">Restore from file</string>
+    <string name="csv_files">CSV import and export</string>
     <string-array name="month_names">
         <item>January</item>
         <item>February</item>

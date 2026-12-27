@@ -6,7 +6,8 @@ with the Kotlin Toolchain 0.15.0 (no Gradle).
 Live: <https://nazrul1git.github.io/fxjournal/>
 
 - Works offline after the first visit and can be installed (PWA).
-- Data stays in the browser, with automatic local snapshots and CSV export.
+- Data stays in the browser, with automatic local snapshots, a downloadable backup file and CSV
+  import/export.
 
 ## Run
 

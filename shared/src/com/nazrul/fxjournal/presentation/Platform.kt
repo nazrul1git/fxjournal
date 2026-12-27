@@ -4,6 +4,9 @@ package com.nazrul.fxjournal.presentation
 interface Platform {
     /** Called when the app goes to the background. */
     fun onHidden(action: () -> Unit)
+    /** CSV files get a byte order mark so spreadsheets read Bangla correctly. */
     fun saveTextFile(name: String, text: String)
-    fun pickTextFile(onText: (String) -> Unit)
+
+    /** [accept] is a file type filter such as ".csv". */
+    fun pickTextFile(accept: String, onText: (String) -> Unit)
 }

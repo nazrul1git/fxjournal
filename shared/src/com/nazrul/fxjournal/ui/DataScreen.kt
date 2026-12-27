@@ -26,7 +26,7 @@ private fun groupName(group: DataGroup): String = stringResource(
 )
 
 @Composable
-fun DataTab(data: AppData, viewModel: BackupViewModel) {
+fun DataSection(data: AppData, viewModel: BackupViewModel) {
     var group by remember { mutableStateOf(DataGroup.TRADES) }
     var rows by remember { mutableStateOf<List<List<String>>>(emptyList()) }
     var mapping by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
@@ -38,8 +38,7 @@ fun DataTab(data: AppData, viewModel: BackupViewModel) {
     val done = stringResource(Res.string.imported)
     val resetDone = stringResource(Res.string.reset_done)
 
-    CleanupSwitch(viewModel)
-
+    Text(stringResource(Res.string.csv_files), style = MaterialTheme.typography.titleLarge)
     Choices(
         stringResource(Res.string.data_group),
         DataGroup.entries.map { it.name to groupName(it) },
@@ -53,7 +52,7 @@ fun DataTab(data: AppData, viewModel: BackupViewModel) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = {
             val chosen = group
-            viewModel.pickFile { text ->
+            viewModel.pickCsv { text ->
                 val parsed = parseCsv(text)
                 rows = parsed
                 mapping = guessMapping(chosen, parsed.firstOrNull().orEmpty())
