@@ -1,15 +1,16 @@
 package com.nazrul.fxjournal.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nazrul.fxjournal.domain.calc.cleanedBefore
-import com.nazrul.fxjournal.domain.calc.monthKey
-import com.nazrul.fxjournal.domain.calc.monthStart
+import com.nazrul.fxjournal.domain.calc.CleanupSchedule
 import com.nazrul.fxjournal.domain.model.AppData
 import com.nazrul.fxjournal.presentation.*
 import com.nazrul.fxjournal.res.*
@@ -22,8 +23,8 @@ fun CleanupDialog(data: AppData, viewModel: BackupViewModel) {
     var later by remember { mutableStateOf(false) }
     var files by remember { mutableStateOf<Int?>(null) }
     val date = today()
-    val due = settings.enabled && settings.doneMonth < monthKey(date) &&
-        remember(data, date) { data.cleanedBefore(monthStart(date), 0) != data }
+    val due = settings.enabled && date >= settings.schedule.nextAfter(settings.done) &&
+        remember(data, date, settings.schedule) { data.cleanedBefore(settings.schedule.cutoff(date), 0) != data }
     if (!due || later) return
 
     AlertDialog(
@@ -58,5 +59,31 @@ fun CleanupSwitch(viewModel: BackupViewModel) {
         Switch(checked = settings.enabled, onCheckedChange = viewModel::setCleanupEnabled)
     }
     Text(stringResource(Res.string.cleanup_hint), style = MaterialTheme.typography.bodySmall)
+    if (settings.enabled) {
+        var day by remember { mutableStateOf(settings.schedule.day.toString()) }
+        var every by remember { mutableStateOf(settings.schedule.everyMonths.toString()) }
+        val newDay = day.trim().toIntOrNull()?.takeIf { it in 1..31 }
+        val newEvery = every.trim().toIntOrNull()?.takeIf { it in 1..12 }
+        NumberField(stringResource(Res.string.cleanup_every), every, newEvery == null) { every = it }
+        NumberField(stringResource(Res.string.cleanup_day), day, newDay == null) { day = it }
+        Button(
+            enabled = newDay != null && newEvery != null,
+            onClick = { viewModel.setCleanupSchedule(CleanupSchedule(newDay!!, newEvery!!)) },
+        ) { Text(stringResource(Res.string.save)) }
+        Text("${stringResource(Res.string.cleanup_next)}: ${settings.schedule.nextAfter(settings.done)}")
+    }
     HorizontalDivider()
+}
+
+@Composable
+private fun NumberField(label: String, value: String, wrong: Boolean, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        isError = wrong,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = Modifier.fillMaxWidth(),
+    )
 }

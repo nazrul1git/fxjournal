@@ -1,3 +1,4 @@
+import com.nazrul.fxjournal.domain.calc.CleanupSchedule
 import com.nazrul.fxjournal.domain.calc.balance
 import com.nazrul.fxjournal.domain.calc.cleanedBefore
 import com.nazrul.fxjournal.domain.data.LocalJournalRepository
@@ -26,6 +27,16 @@ class CleanupTest {
         // The open trade and this month's trade stay.
         assertEquals(2, next.trades.size)
         assertEquals(next, next.cleanedBefore(date("2026-12-01"), 2))
+    }
+
+    @Test fun schedule() {
+        val first = CleanupSchedule()
+        assertEquals(date("2027-01-01"), first.nextAfter(date("2026-12-27")))
+        assertEquals(date("2026-12-01"), first.cutoff(date("2026-12-27")))
+        assertEquals(date("2026-12-28"), CleanupSchedule(28).nextAfter(date("2026-12-27")))
+        assertEquals(date("2026-11-28"), CleanupSchedule(28).cutoff(date("2026-12-27")))
+        assertEquals(date("2027-02-28"), CleanupSchedule(31).nextAfter(date("2027-01-31")))
+        assertEquals(date("2027-04-01"), CleanupSchedule(1, 3).nextAfter(date("2027-01-01")))
     }
 
     @Test fun cleanupIsSaved() = runTest {

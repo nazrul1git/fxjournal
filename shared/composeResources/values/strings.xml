@@ -6,7 +6,7 @@
     <string name="nav_calendar">Calendar</string>
     <string name="nav_more">More</string>
     <string name="tab_trades">Trades</string>
-    <string name="tab_orders">Orders</string>
+    <string name="tab_orders">Limit Orders</string>
     <string name="tab_cash">Cash flow</string>
     <string name="tab_accounts">Accounts</string>
     <string name="all_accounts">All accounts</string>
@@ -225,19 +225,25 @@
     <string name="reset_type">Type RESET to confirm.</string>
     <string name="not_in_file">not in file</string>
     <string name="cleanup_title">Monthly clean-up</string>
-    <string name="cleanup_text">Records from earlier months will be deleted from this browser. Each account balance is carried forward as its new starting balance. Accounts, lists, open trades and pending orders stay. First download the files.</string>
+    <string name="cleanup_text">Records dated before the clean-up day will be deleted from this browser. Each account balance is carried forward as its new starting balance. Accounts, lists, open trades and pending orders stay. First download the files.</string>
     <string name="cleanup_check">Check your Downloads folder before deleting. If the browser asks, allow multiple downloads. Files expected:</string>
     <string name="cleanup_download">Download files</string>
     <string name="cleanup_delete">I have the files: delete</string>
     <string name="cleanup_later">Not now</string>
     <string name="cleanup_turn_off">Turn off monthly clean-up</string>
     <string name="cleanup_setting">Monthly auto-delete</string>
-    <string name="cleanup_hint">From the 1st of each month, the app offers to save CSV files and then delete records of earlier months. Balances are carried forward. Do not import those files again, or the amounts count twice.</string>
+    <string name="cleanup_hint">On the chosen day, the app offers to save the files and then delete older records. Balances are carried forward. Do not import those CSV files again, or the amounts count twice.</string>
     <string name="full_backup">Backup file</string>
     <string name="full_backup_hint">Everything in one file: accounts, records and lists. Keep it somewhere safe.</string>
     <string name="download_backup">Download backup</string>
     <string name="restore_file">Restore from file</string>
     <string name="csv_files">CSV import and export</string>
+    <string name="pairs_hint">Tap a pair to add or view its analysis and daily plan.</string>
+    <string name="desktop_view">Desktop view</string>
+    <string name="mobile_view">Mobile view</string>
+    <string name="cleanup_every">Every how many months (1 to 12)</string>
+    <string name="cleanup_day">Day of the month (1 to 31)</string>
+    <string name="cleanup_next">Next clean-up</string>
     <string-array name="month_names">
         <item>January</item>
         <item>February</item>

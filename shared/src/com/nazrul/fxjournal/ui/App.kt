@@ -1,6 +1,8 @@
 package com.nazrul.fxjournal.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -8,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.preloadFont
@@ -33,6 +36,9 @@ private enum class Section(val route: String, val label: StringResource, val ico
     CALENDAR("calendar", Res.string.nav_calendar, Res.drawable.ic_calendar),
     MORE("more", Res.string.nav_more, Res.drawable.ic_more),
 }
+
+private const val PRIVACY_URL = "https://nazrul1git.github.io/fxjournal/privacy.html"
+private val DESKTOP_WIDTH = 1100.dp
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -77,8 +83,27 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
         }
     }
 
+    val desktop by backup.desktopView.collectAsStateWithLifecycle()
+    val links = LocalUriHandler.current
+
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
-        val wide = maxWidth >= 840.dp
+        val small = maxWidth < 840.dp
+        val wide = desktop || !small
+        // Desktop view on a small screen keeps text readable and scrolls sideways.
+        val page = if (desktop && maxWidth < DESKTOP_WIDTH) {
+            Modifier.horizontalScroll(rememberScrollState()).requiredWidth(DESKTOP_WIDTH).fillMaxHeight()
+        } else {
+            Modifier.fillMaxSize()
+        }
+        Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.End) {
+            if (small) TextButton(onClick = { backup.setDesktopView(!desktop) }) {
+                Text(stringResource(if (desktop) Res.string.mobile_view else Res.string.desktop_view))
+            }
+            TextButton(onClick = { links.openUri(PRIVACY_URL) }) { Text(stringResource(Res.string.privacy_policy)) }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(page) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
@@ -132,4 +157,7 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
             }
         }
     }
+        }
+        }
+        }
 }

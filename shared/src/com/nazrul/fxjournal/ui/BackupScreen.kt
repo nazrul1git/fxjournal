@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nazrul.fxjournal.domain.backup.recordCounts
 import com.nazrul.fxjournal.domain.calc.dhakaDate
@@ -12,8 +11,6 @@ import com.nazrul.fxjournal.domain.model.AppData
 import com.nazrul.fxjournal.presentation.BackupViewModel
 import com.nazrul.fxjournal.res.*
 import org.jetbrains.compose.resources.stringResource
-
-private const val PRIVACY = "https://nazrul1git.github.io/fxjournal/privacy.html"
 
 /** Date and time in Dhaka. */
 fun dateTimeText(time: Long): String {
@@ -40,7 +37,6 @@ fun BackupDialogs(viewModel: BackupViewModel) {
 @Composable
 fun BackupTab(data: AppData, viewModel: BackupViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val links = LocalUriHandler.current
 
     Text(stringResource(Res.string.data_warning), color = MaterialTheme.colorScheme.error)
     Text(stringResource(Res.string.full_backup), style = MaterialTheme.typography.titleLarge)
@@ -66,6 +62,4 @@ fun BackupTab(data: AppData, viewModel: BackupViewModel) {
             Text("${snapshot.recordCounts.values.sum()} ${stringResource(Res.string.records)}")
         }
     }
-
-    TextButton(onClick = { links.openUri(PRIVACY) }) { Text(stringResource(Res.string.privacy_policy)) }
 }

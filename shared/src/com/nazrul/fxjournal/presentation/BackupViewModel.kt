@@ -6,8 +6,7 @@ import com.nazrul.fxjournal.domain.backup.BackupManager
 import com.nazrul.fxjournal.domain.backup.BackupState
 import com.nazrul.fxjournal.domain.backup.decodeBackup
 import com.nazrul.fxjournal.domain.backup.Preferences
-import com.nazrul.fxjournal.domain.calc.monthKey
-import com.nazrul.fxjournal.domain.calc.monthStart
+import com.nazrul.fxjournal.domain.calc.CleanupSchedule
 import com.nazrul.fxjournal.domain.csv.ImportResult
 import com.nazrul.fxjournal.domain.csv.exportCsv
 import com.nazrul.fxjournal.domain.model.Backup
@@ -21,12 +20,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 private const val SNAPSHOT_DELAY_MS = 60_000L
 private const val CLEANUP_OFF = "cleanup.off"
 private const val CLEANUP_DONE = "cleanup.done"
+private const val CLEANUP_DAY = "cleanup.day"
+private const val CLEANUP_EVERY = "cleanup.every"
+private const val DESKTOP_VIEW = "view.desktop"
 
-data class CleanupSettings(val enabled: Boolean, val doneMonth: String)
+/** [done] is when the clean-up last ran or was switched on. */
+data class CleanupSettings(val enabled: Boolean, val schedule: CleanupSchedule, val done: LocalDate)
 
 data class BackupUi(
     /** The snapshot the user is about to restore. */
@@ -56,20 +60,47 @@ class BackupViewModel(
         }
     }
 
-    private val cleanupState = MutableStateFlow(
-        CleanupSettings(
-            enabled = preferences[CLEANUP_OFF] == null,
-            // The first clean-up is on the 1st after the app is first opened with this feature.
-            doneMonth = preferences[CLEANUP_DONE] ?: monthKey(today()).also { preferences[CLEANUP_DONE] = it },
-        ),
-    )
+    private val cleanupState = MutableStateFlow(readCleanup())
     val cleanup: StateFlow<CleanupSettings> = cleanupState.asStateFlow()
+
+    private fun readCleanup(): CleanupSettings {
+        // Older versions stored only the month, such as "2026-12".
+        val stored = preferences[CLEANUP_DONE]?.let { if (it.length == 7) "$it-01" else it }
+        val done = stored?.let(LocalDate::parse) ?: today().also { preferences[CLEANUP_DONE] = it.toString() }
+        return CleanupSettings(
+            enabled = preferences[CLEANUP_OFF] == null,
+            schedule = CleanupSchedule(
+                preferences[CLEANUP_DAY]?.toIntOrNull()?.coerceIn(1, 31) ?: 1,
+                preferences[CLEANUP_EVERY]?.toIntOrNull()?.coerceIn(1, 12) ?: 1,
+            ),
+            done = done,
+        )
+    }
 
     fun setCleanupEnabled(enabled: Boolean) {
         preferences[CLEANUP_OFF] = if (enabled) null else "1"
         // Turning it back on must not delete at once.
-        if (enabled) markCleanupDone()
+        if (enabled) markCleanupDone(today())
         cleanupState.value = cleanupState.value.copy(enabled = enabled)
+    }
+
+    /** A new schedule counts from today, so saving it never deletes at once. */
+    fun setCleanupSchedule(schedule: CleanupSchedule) {
+        if (schedule == cleanupState.value.schedule) return
+        preferences[CLEANUP_DAY] = schedule.day.toString()
+        preferences[CLEANUP_EVERY] = schedule.everyMonths.toString()
+        markCleanupDone(today())
+        cleanupState.value = cleanupState.value.copy(schedule = schedule)
+    }
+
+    private val desktopState = MutableStateFlow(preferences[DESKTOP_VIEW] != null)
+
+    /** Forces the wide layout on a small screen. */
+    val desktopView: StateFlow<Boolean> = desktopState.asStateFlow()
+
+    fun setDesktopView(on: Boolean) {
+        preferences[DESKTOP_VIEW] = if (on) "1" else null
+        desktopState.value = on
     }
 
     /** Saves the full backup and a CSV file of every group that has records; returns how many files. */
@@ -82,14 +113,14 @@ class BackupViewModel(
     }
 
     fun cleanOldRecords() = attempt {
-        manager.cleanBefore(monthStart(today()))
-        markCleanupDone()
+        val cutoff = cleanupState.value.schedule.cutoff(today())
+        manager.cleanBefore(cutoff)
+        markCleanupDone(cutoff)
     }
 
-    private fun markCleanupDone() {
-        val month = monthKey(today())
-        preferences[CLEANUP_DONE] = month
-        cleanupState.value = cleanupState.value.copy(doneMonth = month)
+    private fun markCleanupDone(date: LocalDate) {
+        preferences[CLEANUP_DONE] = date.toString()
+        cleanupState.value = cleanupState.value.copy(done = date)
     }
 
     fun preview(snapshot: Backup) {

@@ -66,6 +66,7 @@ private fun PairsTab(data: AppData, wide: Boolean, onOpen: (String) -> Unit) {
     val rows = remember(data, date) {
         allPairs(data).map { pairOverview(data.analyses, data.dailyPlans, it, timeframes, date) }
     }
+    Text(stringResource(Res.string.pairs_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (wide) {
         TableRow(
             listOf(stringResource(Res.string.pair)) + timeframes + listOf(

@@ -50,6 +50,7 @@ Older versions are upgraded step by step before restore.
 
 ## Monthly clean-up
 
-On by default. From the 1st of a month (Dhaka), records dated before it are removed after the user
-downloads CSV files and confirms. Closed P/L and cash flows are added to each account's starting
+On by default: day 1 of every month (Dhaka). The day (1-31, or the last day of a shorter month) and
+the interval (1-12 months) can be changed. Records dated before the scheduled day are removed after
+the user downloads the files and confirms. Closed P/L and cash flows are added to each account's starting
 balance. Accounts, settings, open trades, pending orders and snapshots stay.
