@@ -150,7 +150,7 @@ private fun KillZoneCard(settings: AppSettings) {
     val date = localDate(time, TimeDisplay.offsetMinutes)
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Heading(stringResource(Res.string.sessions))
+            Text(stringResource(Res.string.sessions), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 "${stringResource(Res.string.time_now)} ${timeText(localTime(time, TimeDisplay.offsetMinutes))} · " +
                     formatGmtOffset(TimeDisplay.offsetMinutes),
@@ -161,7 +161,7 @@ private fun KillZoneCard(settings: AppSettings) {
             }
             Windows(settings.marketSessions, date, time)
             Spacer(Modifier.height(8.dp))
-            Heading(stringResource(Res.string.kill_zones))
+            Text(stringResource(Res.string.kill_zones), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Windows(settings.killZones, date, time)
         }
     }
