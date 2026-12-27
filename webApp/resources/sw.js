@@ -6,8 +6,12 @@ self.addEventListener('install', event => {
         const files = await (await fetch('precache.json', { cache: 'reload' })).json();
         const cache = await caches.open(CACHE);
         await cache.addAll(files.map(file => new Request(file, { cache: 'reload' })));
-        await self.skipWaiting();
     })());
+});
+
+// A new version waits until the user taps Update, or until every tab of the app is closed.
+self.addEventListener('message', event => {
+    if (event.data === 'update') self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
