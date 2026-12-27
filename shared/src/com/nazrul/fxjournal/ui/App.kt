@@ -48,7 +48,6 @@ fun App() {
 
 @Composable
 private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupViewModel = koinViewModel()) {
-    val backupState by backup.state.collectAsStateWithLifecycle()
     var moreTab by rememberSaveable { mutableStateOf(0) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val navigation = rememberNavController()
@@ -107,10 +106,6 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
                     }
                 }
                 Column(Modifier.weight(1f).fillMaxHeight()) {
-                    BackupStatusBar(backupState, !state.data.isEmpty, backup) {
-                        moreTab = 0
-                        open(Section.MORE)
-                    }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
                         state.status.loading -> Centered(stringResource(Res.string.loading))

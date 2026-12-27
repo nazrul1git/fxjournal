@@ -1,6 +1,5 @@
 package com.nazrul.fxjournal.domain.backup
 
-import com.nazrul.fxjournal.domain.calc.dhakaDate
 import com.nazrul.fxjournal.domain.model.*
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -54,15 +53,4 @@ fun decodeBackup(text: String): Backup = try {
     throw e
 } catch (e: Exception) {
     throw BadBackupException("This is not a readable backup.")
-}
-
-private const val DAY_MS = 86_400_000L
-
-/** Keeps the newest [latest] backups, plus the newest of each day for the last [days] days. */
-fun <T> backupsToDelete(backups: List<T>, now: Long, createdAt: (T) -> Long, latest: Int = 20, days: Int = 30): List<T> {
-    val newestFirst = backups.sortedByDescending(createdAt)
-    val firstDay = dhakaDate(now - (days - 1) * DAY_MS)
-    val daily = newestFirst.filter { dhakaDate(createdAt(it)) >= firstDay }.distinctBy { dhakaDate(createdAt(it)) }
-    val keep = (newestFirst.take(latest) + daily).toSet()
-    return newestFirst.filterNot { it in keep }
 }

@@ -1,4 +1,4 @@
-# Kotlin 2.5.0, Compose 1.12.2, Ktor 3.6.2 and serialization 1.13.0 come from
+# Kotlin 2.5.0, Compose 1.12.2 and serialization 1.13.0 come from
 # Kotlin Toolchain 0.15.0 itself.
 [versions]
 coroutines = "1.11.0"
@@ -6,11 +6,8 @@ datetime = "0.8.0"
 koin = "4.2.2"
 lifecycle = "2.11.0"
 navigation = "2.10.0-rc01"
-# Same version as the Ktor that the toolchain provides.
-ktor = "3.6.2"
 
 [libraries]
-ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }

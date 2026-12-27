@@ -19,7 +19,7 @@ self.addEventListener('activate', event => {
     })());
 });
 
-// Only this site's own files are cached. Google requests always go to the network.
+// Only this site's own files are cached.
 self.addEventListener('fetch', event => {
     const request = event.request;
     if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;

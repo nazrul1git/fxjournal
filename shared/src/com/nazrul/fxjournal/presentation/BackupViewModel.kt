@@ -2,11 +2,9 @@ package com.nazrul.fxjournal.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nazrul.fxjournal.GOOGLE_CLIENT_ID
 import com.nazrul.fxjournal.domain.backup.BackupManager
 import com.nazrul.fxjournal.domain.backup.BackupState
 import com.nazrul.fxjournal.domain.backup.Preferences
-import com.nazrul.fxjournal.domain.backup.RemoteBackup
 import com.nazrul.fxjournal.domain.calc.monthKey
 import com.nazrul.fxjournal.domain.calc.monthStart
 import com.nazrul.fxjournal.domain.csv.ImportResult
@@ -23,19 +21,15 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
-private const val AUTO_BACKUP_DELAY_MS = 60_000L
-private const val CLIENT_ID_KEY = "google.clientId"
+private const val SNAPSHOT_DELAY_MS = 60_000L
 private const val CLEANUP_OFF = "cleanup.off"
 private const val CLEANUP_DONE = "cleanup.done"
 
 data class CleanupSettings(val enabled: Boolean, val doneMonth: String)
 
-/** A backup the user is about to restore. [remote] is null for a local snapshot. */
-data class RestorePreview(val backup: Backup, val remote: RemoteBackup?)
-
 data class BackupUi(
-    val remote: List<RemoteBackup>? = null,
-    val preview: RestorePreview? = null,
+    /** The snapshot the user is about to restore. */
+    val preview: Backup? = null,
     val message: String? = null,
 )
 
@@ -49,17 +43,14 @@ class BackupViewModel(
     private val uiState = MutableStateFlow(BackupUi())
     val ui: StateFlow<BackupUi> = uiState.asStateFlow()
 
-    val clientId: String get() = preferences[CLIENT_ID_KEY] ?: GOOGLE_CLIENT_ID
-
     init {
-        platform.prepareSignIn()
-        platform.onHidden { backupNow() }
+        platform.onHidden { takeSnapshot() }
         attempt { manager.refreshSnapshots() }
         // About a minute after the last change; a new change restarts the wait, never a running upload.
         viewModelScope.launch {
             repository.data.drop(1).collectLatest {
-                delay(AUTO_BACKUP_DELAY_MS)
-                backupNow()
+                delay(SNAPSHOT_DELAY_MS)
+                takeSnapshot()
             }
         }
     }
@@ -99,40 +90,21 @@ class BackupViewModel(
         cleanupState.value = cleanupState.value.copy(doneMonth = month)
     }
 
-    fun setClientId(value: String) {
-        preferences[CLIENT_ID_KEY] = value.trim().ifEmpty { null }
-    }
-
-    fun backupNow() {
-        viewModelScope.launch { manager.run() }
-    }
-
-    fun signIn() = attempt { manager.signIn(clientId) }
-
-    fun signOut() {
-        manager.signOut()
-        uiState.value = BackupUi()
-    }
-
-    fun keepDeviceData() = attempt { manager.keepDeviceData() }
-
-    fun loadRemote() = attempt { uiState.value = uiState.value.copy(remote = manager.remoteBackups()) }
-
-    fun preview(remote: RemoteBackup) = attempt {
-        uiState.value = uiState.value.copy(preview = RestorePreview(manager.fetch(remote), remote))
-    }
-
     fun preview(snapshot: Backup) {
-        uiState.value = uiState.value.copy(preview = RestorePreview(snapshot, null))
+        uiState.value = uiState.value.copy(preview = snapshot)
     }
 
     fun closePreview() {
         uiState.value = uiState.value.copy(preview = null)
     }
 
-    fun restore(preview: RestorePreview) = attempt {
-        manager.restore(preview.backup, preview.remote)
+    fun restore(backup: Backup) = attempt {
+        manager.restore(backup)
         uiState.value = uiState.value.copy(preview = null)
+    }
+
+    private fun takeSnapshot() {
+        viewModelScope.launch { manager.run() }
     }
 
     fun reset(group: DataGroup, onDone: () -> Unit) = attempt {

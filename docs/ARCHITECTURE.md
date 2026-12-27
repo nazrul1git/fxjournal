@@ -41,17 +41,14 @@ Older versions are upgraded step by step before restore.
 
 ## Backup
 
-- A backup is one JSON file: schema version, time, device name, record counts, SHA-256 checksum, data.
-- A snapshot (last 10) and the Drive upload run about a minute after the last change, when the tab
-  goes to the background, and before every restore, reset or import (snapshot only).
-- Drive keeps the newest 20 files plus the newest of each day for 30 days.
-- An empty database is never uploaded. On first sign-in, or when another device has uploaded since,
-  auto backup waits until the user chooses Restore or Keep.
-- The access token is held in memory only. Unchanged data (same checksum) is not uploaded again.
+- A snapshot (last 10) is one JSON record: schema version, time, device name, record counts,
+  SHA-256 checksum, data.
+- It is saved about a minute after the last change, when the tab goes to the background, and before
+  every restore, reset, import or clean-up.
+- There is no cloud backup. Google Drive backup was removed on 27 December 2026 (see git history).
 
 ## Monthly clean-up
 
 On by default. From the 1st of a month (Dhaka), records dated before it are removed after the user
 downloads CSV files and confirms. Closed P/L and cash flows are added to each account's starting
-balance. Accounts, settings, open trades, pending orders and snapshots stay. Old Drive backups
-follow the normal retention rule.
+balance. Accounts, settings, open trades, pending orders and snapshots stay.

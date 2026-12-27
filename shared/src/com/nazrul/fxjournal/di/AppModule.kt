@@ -19,7 +19,7 @@ data class DeviceName(val value: String)
 private val commonModule = module {
     single<JournalRepository> { LocalJournalRepository(get()) }
     viewModel { JournalViewModel(get()) }
-    single { BackupManager(get(), get(), get(), get(), get<DeviceName>().value, ::now, ::newId) }
+    single { BackupManager(get(), get(), get<DeviceName>().value, ::now) }
     viewModel { BackupViewModel(get(), get(), get(), get()) }
 }
 

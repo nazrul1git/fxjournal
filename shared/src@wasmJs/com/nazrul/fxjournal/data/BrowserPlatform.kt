@@ -52,7 +52,6 @@ private fun chooseFile(onText: (String) -> Unit): Unit = js(
 
 class BrowserPlatform : Platform {
     override fun onHidden(action: () -> Unit) = listenHidden(action)
-    override fun prepareSignIn() = loadGoogleScript()
     override fun saveTextFile(name: String, text: String) = download(name, text)
     override fun pickTextFile(onText: (String) -> Unit) = chooseFile(onText)
 }
