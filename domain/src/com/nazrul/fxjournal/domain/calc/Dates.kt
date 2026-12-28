@@ -114,6 +114,27 @@ fun sessionTimes(window: TimeWindow, date: LocalDate, offsetMinutes: Int, mode: 
     return at(window.start) to at(window.end)
 }
 
+/** The hours two sessions share, from their shown start and end times; null if they never meet. */
+fun overlapTimes(first: Pair<LocalTime, LocalTime>, second: Pair<LocalTime, LocalTime>): Pair<LocalTime, LocalTime>? {
+    val day = 24 * 60
+    fun range(times: Pair<LocalTime, LocalTime>): Pair<Int, Int> {
+        val start = times.first.hour * 60 + times.first.minute
+        val end = times.second.hour * 60 + times.second.minute
+        return start to start + (end - start).mod(day)
+    }
+    val (start, end) = range(first)
+    val (otherStart, otherEnd) = range(second)
+    // The second session may fall a day before or after the first on the clock.
+    for (shift in listOf(0, day, -day)) {
+        val from = maxOf(start, otherStart + shift)
+        val to = minOf(end, otherEnd + shift)
+        if (from < to) {
+            return LocalTime(from % day / 60, from % 60) to LocalTime(to % day / 60, to % 60)
+        }
+    }
+    return null
+}
+
 private val weekend = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 
 /** The forex week: nothing that would start on a Saturday or Sunday (Bangladesh time) runs. */

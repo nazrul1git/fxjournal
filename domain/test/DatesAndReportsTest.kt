@@ -83,6 +83,19 @@ class DatesAndReportsTest {
         assertEquals("18:00", start(newYork, "2026-12-27", DstMode.SUMMER))
     }
 
+    @Test fun sessionOverlaps() {
+        fun time(hour: Int) = LocalTime(hour, 0)
+        fun on(day: String) = AppSettings().marketSessions
+            .map { sessionTimes(it, date(day), 360, DstMode.AUTO) }
+            .zipWithNext { a, b -> overlapTimes(a, b) }
+
+        assertEquals(listOf(time(6) to time(11), time(14) to time(15), time(19) to time(23)), on("2026-12-28"))
+        assertEquals(listOf(time(6) to time(12), time(13) to time(15), time(18) to time(22)), on("2027-06-01"))
+        // Across midnight, and two sessions that never meet.
+        assertEquals(time(2) to time(4), overlapTimes(time(19) to time(4), time(2) to time(11)))
+        assertEquals(null, overlapTimes(time(6) to time(9), time(9) to time(12)))
+    }
+
     @Test fun runningWindows() {
         val (sydney, tokyo, london, newYork) = AppSettings().marketSessions
         // Epoch milliseconds of a Bangladesh date and hour.

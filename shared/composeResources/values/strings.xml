@@ -198,6 +198,7 @@
     <string name="no_backups">No backups yet.</string>
     <string name="snapshots">Snapshots on this device</string>
     <string name="snapshots_hint">The last 10, saved automatically. Tap one to restore it.</string>
+    <string name="key_overlaps">Key Overlaps</string>
     <string name="how_to_use">How to use</string>
     <string name="feedback">Feedback</string>
     <string name="privacy_policy">Privacy policy</string>

@@ -1,5 +1,6 @@
 package com.nazrul.fxjournal.ui
 
+import kotlinx.datetime.LocalTime
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -162,33 +163,52 @@ private fun KillZoneCard(settings: AppSettings) {
             }
             Windows(settings.marketSessions, date, time)
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(Res.string.kill_zones), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Windows(settings.killZones, date, time)
+            Text(
+                "${stringResource(Res.string.key_overlaps)} (${formatGmtOffset(TimeDisplay.offsetMinutes)})",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Overlaps(settings.marketSessions, date, time)
         }
     }
 }
 
-/** Every session or kill zone that is running now is highlighted, however many there are. */
+/** Every session that is running now is highlighted, however many there are. */
 @Composable
 private fun Windows(windows: List<TimeWindow>, date: LocalDate, time: Long) {
     windows.forEach { window ->
         val (start, end) = sessionTimes(window, date, TimeDisplay.offsetMinutes, TimeDisplay.dstMode)
-        val running = isRunning(window, time, TimeDisplay.dstMode)
-        val colors = MaterialTheme.colorScheme
-        val color = if (running) colors.onPrimary else Color.Unspecified
-        val weight = if (running) FontWeight.Bold else null
-        Row(
-            Modifier.fillMaxWidth()
-                .background(if (running) colors.primary else Color.Transparent, RoundedCornerShape(8.dp))
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-        ) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                // Drawn, because the built-in font has no dot character.
-                if (running) Box(Modifier.padding(end = 8.dp).size(10.dp).background(color, CircleShape))
-                Text(window.name, color = color, fontWeight = weight)
-            }
-            Text("${timeText(start)} – ${timeText(end)}", color = color, fontWeight = weight)
+        WindowRow(window.name, start, end, isRunning(window, time, TimeDisplay.dstMode))
+    }
+}
+
+/** The hours shared by each session and the one after it, highlighted while both are running. */
+@Composable
+private fun Overlaps(sessions: List<TimeWindow>, date: LocalDate, time: Long) {
+    fun shown(window: TimeWindow) = sessionTimes(window, date, TimeDisplay.offsetMinutes, TimeDisplay.dstMode)
+    sessions.zipWithNext().forEach { (first, second) ->
+        val (start, end) = overlapTimes(shown(first), shown(second)) ?: return@forEach
+        val running = isRunning(first, time, TimeDisplay.dstMode) && isRunning(second, time, TimeDisplay.dstMode)
+        WindowRow("${first.name} – ${second.name}", start, end, running)
+    }
+}
+
+@Composable
+private fun WindowRow(name: String, start: LocalTime, end: LocalTime, running: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val color = if (running) colors.onPrimary else Color.Unspecified
+    val weight = if (running) FontWeight.Bold else null
+    Row(
+        Modifier.fillMaxWidth()
+            .background(if (running) colors.primary else Color.Transparent, RoundedCornerShape(8.dp))
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    ) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            // Drawn, because the built-in font has no dot character.
+            if (running) Box(Modifier.padding(end = 8.dp).size(10.dp).background(color, CircleShape))
+            Text(name, color = color, fontWeight = weight)
         }
+        Text("${timeText(start)} – ${timeText(end)}", color = color, fontWeight = weight)
     }
 }
 
