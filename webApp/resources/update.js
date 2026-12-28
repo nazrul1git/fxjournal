@@ -3,7 +3,7 @@
     if (!('serviceWorker' in navigator)) return;
     let reloading = false;
 
-    function notice(worker) {
+    function notice(registration) {
         if (document.getElementById('update-notice')) return;
         const box = document.createElement('div');
         box.id = 'update-notice';
@@ -24,9 +24,15 @@
         box.append(
             text,
             button('Later', 'background:transparent;color:#fff', () => box.remove()),
-            button('Update', 'background:#fff;color:#14532d;font-weight:600', () => {
+            button('Update', 'background:#fff;color:#14532d;font-weight:600', event => {
                 reloading = true;
-                worker.postMessage('update');
+                event.target.disabled = true;
+                text.textContent = 'Updating…';
+                // Ask for the waiting version now: a newer release may have replaced the one first announced.
+                if (registration.waiting) registration.waiting.postMessage('update');
+                else location.reload();
+                // Reload even if the browser never reports the change.
+                setTimeout(() => location.reload(), 5000);
             }),
         );
         document.documentElement.appendChild(box);
@@ -38,12 +44,12 @@
 
     navigator.serviceWorker.register('sw.js').then(registration => {
         // A version that finished downloading earlier.
-        if (registration.waiting && navigator.serviceWorker.controller) notice(registration.waiting);
+        if (registration.waiting && navigator.serviceWorker.controller) notice(registration);
         const watch = worker => {
             if (!worker) return;
             worker.addEventListener('statechange', () => {
                 // Without a controller this is the first visit, not an update.
-                if (worker.state === 'installed' && navigator.serviceWorker.controller) notice(worker);
+                if (worker.state === 'installed' && navigator.serviceWorker.controller) notice(registration);
             });
         };
         // The download may have started before this script was listening.
