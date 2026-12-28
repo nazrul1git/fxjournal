@@ -1,5 +1,6 @@
 package com.nazrul.fxjournal.ui
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -181,7 +182,11 @@ private fun Windows(windows: List<TimeWindow>, date: LocalDate, time: Long) {
                 .background(if (running) colors.primary else Color.Transparent, RoundedCornerShape(8.dp))
                 .padding(horizontal = 8.dp, vertical = 6.dp),
         ) {
-            Text(if (running) "● ${window.name}" else window.name, Modifier.weight(1f), color = color, fontWeight = weight)
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                // Drawn, because the built-in font has no dot character.
+                if (running) Box(Modifier.padding(end = 8.dp).size(10.dp).background(color, CircleShape))
+                Text(window.name, color = color, fontWeight = weight)
+            }
             Text("${timeText(start)} – ${timeText(end)}", color = color, fontWeight = weight)
         }
     }

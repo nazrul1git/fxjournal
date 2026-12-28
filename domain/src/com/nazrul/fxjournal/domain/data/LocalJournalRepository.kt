@@ -47,8 +47,15 @@ class LocalJournalRepository(private val store: LocalStore) : JournalRepository 
             ?: return AppSettings()
         val settings = json.decodeFromJsonElement<AppSettings>(row)
         // Settings saved before 1m was dropped from the trade timeframes. Saving adds marketSessions.
-        return if ("marketSessions" in row) settings
+        val current = if ("marketSessions" in row) settings
         else settings.copy(tradeTimeframes = settings.tradeTimeframes - "1m")
+        // The first default for Sydney was an hour late. A row the user changed is left alone.
+        val oldSydney = TimeWindow("Sydney", 4 * 60, 13 * 60, DstRule.AUSTRALIA)
+        return current.copy(
+            marketSessions = current.marketSessions.map {
+                if (it == oldSydney) it.copy(start = 3 * 60, end = 12 * 60) else it
+            },
+        )
     }
 
     override suspend fun saveAccount(account: Account) = change { data ->

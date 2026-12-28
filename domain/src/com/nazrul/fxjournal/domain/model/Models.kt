@@ -155,9 +155,9 @@ data class AppSettings(
         "Good trade", "FOMO", "Early exit", "Revenge trade", "Moved SL",
         "Overtrading", "Late entry", "No setup",
     ),
-    // Sydney's winter entry is its standard time; its summer time falls in the northern winter.
+    // As on myfxbook.com/market-hours. Sydney's entry is its standard time; its summer time falls in the northern winter.
     val marketSessions: List<TimeWindow> = listOf(
-        window("Sydney", 4, 13, DstRule.AUSTRALIA),
+        window("Sydney", 3, 12, DstRule.AUSTRALIA),
         window("Tokyo", 6, 15, DstRule.NONE),
         window("London", 14, 23, DstRule.UK),
         window("New York", 19, 4, DstRule.US),

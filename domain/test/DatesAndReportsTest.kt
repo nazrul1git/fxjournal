@@ -73,8 +73,8 @@ class DatesAndReportsTest {
         fun start(window: com.nazrul.fxjournal.domain.model.TimeWindow, day: String, mode: DstMode = DstMode.AUTO) =
             formatTime(sessionTimes(window, date(day), 360, mode).first, true)
 
-        assertEquals("03:00", start(sydney, "2026-12-27"))
-        assertEquals("04:00", start(sydney, "2027-06-01"))
+        assertEquals("02:00", start(sydney, "2026-12-27"))
+        assertEquals("03:00", start(sydney, "2027-06-01"))
         assertEquals("06:00", start(tokyo, "2027-06-01"))
         // US summer time has started, UK summer time has not.
         assertEquals("14:00", start(london, "2027-03-20"))
@@ -95,6 +95,6 @@ class DatesAndReportsTest {
         // Sunday is closed; Friday's New York session still runs early on Saturday.
         assertEquals(emptyList<String>(), running(at("2026-12-27", 20)))
         assertEquals(listOf("New York"), running(at("2027-01-02", 2)))
-        assertEquals(emptyList<String>(), running(at("2026-12-28", 2)))
+        assertEquals(emptyList<String>(), running(at("2026-12-28", 1)))
     }
 }
