@@ -27,7 +27,7 @@ jobs:
       - name: Prepare offline files
         run: |
           cd build/tasks/_webApp_buildWasmJsAppWasmJsRelease
-          for file in index.html sw.js update.js manifest.webmanifest privacy.html how-to-use.html icon-192.png icon-512.png; do
+          for file in index.html sw.js update.js manifest.webmanifest privacy.html how-to-use.html recover.js icon-192.png icon-512.png; do
             test -f "$file" || { echo "missing $file"; exit 1; }
           done
           sed -i "s/__BUILD__/$GITHUB_SHA/" sw.js

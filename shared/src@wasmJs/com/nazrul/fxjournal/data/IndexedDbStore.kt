@@ -15,7 +15,11 @@ import kotlinx.serialization.json.put
 // Version 1 creates every store the later phases need.
 private fun openDatabase(onDone: () -> Unit, onError: (String) -> Unit): Unit = js(
     """{
-    if (globalThis.fxDb) { onDone(); return; }
+    if (globalThis.fxDb) {
+        // A browser may close an idle connection without saying so; try it before trusting it.
+        try { globalThis.fxDb.transaction('settings', 'readonly'); onDone(); return; }
+        catch (e) { globalThis.fxDb = null; }
+    }
     const request = indexedDB.open('fxjournal', 1);
     request.onupgradeneeded = () => {
         const db = request.result;
@@ -26,6 +30,7 @@ private fun openDatabase(onDone: () -> Unit, onError: (String) -> Unit): Unit = 
     };
     request.onsuccess = () => {
         globalThis.fxDb = request.result;
+        request.result.onclose = () => { globalThis.fxDb = null; };
         request.result.onversionchange = () => { request.result.close(); globalThis.fxDb = null; };
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
         onDone();

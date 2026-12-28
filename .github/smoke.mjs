@@ -22,6 +22,22 @@ try {
     problems.push('The app did not draw a canvas.');
 }
 await page.screenshot({ path: 'app.png' });
+
+// Take the drawing surface away, as an idle phone does: the page must reload and draw again.
+await page.evaluate(() => {
+    window.beforeLoss = true;
+    const find = root => root.querySelector('canvas')
+        || [...root.querySelectorAll('*')].map(e => e.shadowRoot && find(e.shadowRoot)).find(Boolean);
+    const canvas = find(document);
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    gl.getExtension('WEBGL_lose_context').loseContext();
+});
+try {
+    await page.waitForFunction(() => !window.beforeLoss, null, { timeout: 20000 });
+    await page.waitForSelector('canvas', { timeout: 60000 });
+} catch {
+    problems.push('The app did not recover from a lost drawing surface.');
+}
 const privacy = await context.newPage();
 privacy.on('console', m => { if (/Content Security Policy/i.test(m.text())) problems.push('privacy: ' + m.text()); });
 await privacy.goto('http://localhost:8080/privacy.html');
