@@ -78,7 +78,7 @@
     <string name="data_warning">Your data is stored only in this browser. Clearing browser data deletes it, including snapshots. To keep a copy outside the browser, download a backup file under Backup.</string>
     <string name="lists">Lists</string>
     <string name="restore_defaults">Restore default settings</string>
-    <string name="restore_defaults_confirm">Restore Lists and Time &amp; Date to their default values? Your custom pairs, lists, sessions and kill zones will be replaced. Accounts, trades and other records stay. The automatic clean-up setting is not changed.</string>
+    <string name="restore_defaults_confirm">Restore Lists and Time &amp; Date to their default values? Your custom pairs, lists, sessions will be replaced. Accounts, trades and other records stay. The automatic clean-up setting is not changed.</string>
     <string name="defaults_restored">Default settings restored.</string>
     <string name="lists_hint">Separate items with commas.</string>
     <string name="saved">Saved.</string>
@@ -117,7 +117,6 @@
     <string name="by_mistake">By mistake / emotion</string>
     <string name="none">None</string>
     <string name="no_closed_trades">No closed trades yet. Add a P/L to a trade to see figures here.</string>
-    <string name="kill_zones">Kill Zones</string>
     <string name="weekly">Last 12 weeks</string>
     <string name="monthly">Last 12 months</string>
     <string name="yearly">Last 5 years</string>

@@ -14,7 +14,7 @@ object TimeDisplay {
         private set
     var use24Hour by mutableStateOf(false)
         private set
-    /** How daylight saving moves sessions and kill zones. */
+    /** How daylight saving moves sessions. */
     var dstMode by mutableStateOf(DstMode.AUTO)
         private set
 

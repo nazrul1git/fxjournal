@@ -52,7 +52,7 @@ Older versions are upgraded step by step before restore.
 
 Settings holds the date format (default 27/12/26), 12/24-hour clock (default 12) and a GMT offset
 (default +6, Bangladesh). The
-offset decides today's date and converts sessions and kill zones. Both lists are edited under Lists and
+offset decides today's date and converts sessions. The list is edited under Lists and
 stored as GMT+6 winter times. DST mode (Auto, Summer, Winter) applies the US, UK or Australian rule
 of each row. Stored record dates, CSV files and file
 names stay in ISO form.

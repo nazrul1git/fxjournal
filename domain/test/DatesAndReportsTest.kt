@@ -17,7 +17,7 @@ class DatesAndReportsTest {
         assertTrue(isUsSummerTime(date("2026-03-08")))
         assertTrue(isUsSummerTime(date("2026-10-31")))
         assertFalse(isUsSummerTime(date("2026-11-01")))
-        val london = AppSettings().killZones[1]
+        val london = com.nazrul.fxjournal.domain.model.TimeWindow("London KZ", 780, 960, com.nazrul.fxjournal.domain.model.DstRule.US)
         assertEquals(LocalTime(13, 0), sessionTimes(london, date("2026-01-05"), 360, DstMode.AUTO).first)
         assertEquals(LocalTime(12, 0), sessionTimes(london, date("2026-07-06"), 360, DstMode.AUTO).first)
     }

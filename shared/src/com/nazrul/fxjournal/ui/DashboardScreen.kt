@@ -117,7 +117,7 @@ private fun Overview(state: JournalState, accounts: List<Account>, trades: List<
         GroupTable(stringResource(Res.string.by_session), statisticsBy(trades) { it.trade.plan.session ?: none })
         GroupTable(stringResource(Res.string.by_mistake), statisticsBy(trades) { it.trade.plan.mistakeTag ?: none })
     }
-    KillZoneCard(state.data.settings)
+    SessionsCard(state.data.settings)
 }
 
 @Composable
@@ -141,7 +141,7 @@ private fun GroupTable(title: String, groups: Map<String, Stats>) {
 }
 
 @Composable
-private fun KillZoneCard(settings: AppSettings) {
+private fun SessionsCard(settings: AppSettings) {
     // Re-read every 15 seconds so the highlight moves on by itself.
     val time by produceState(now()) {
         while (true) {
@@ -182,6 +182,15 @@ private fun Windows(windows: List<TimeWindow>, date: LocalDate, time: Long) {
     }
 }
 
+/** The usual short code of a session; any other name gives its first three letters. */
+private fun shortName(name: String): String = when (name.trim().lowercase()) {
+    "sydney" -> "SYD"
+    "tokyo" -> "TKY"
+    "london" -> "LDN"
+    "new york" -> "NY"
+    else -> name.trim().take(3).uppercase()
+}
+
 /** The hours shared by each session and the one after it, highlighted while both are running. */
 @Composable
 private fun Overlaps(sessions: List<TimeWindow>, date: LocalDate, time: Long) {
@@ -189,18 +198,28 @@ private fun Overlaps(sessions: List<TimeWindow>, date: LocalDate, time: Long) {
     sessions.zipWithNext().forEach { (first, second) ->
         val (start, end) = overlapTimes(shown(first), shown(second)) ?: return@forEach
         val running = isRunning(first, time, TimeDisplay.dstMode) && isRunning(second, time, TimeDisplay.dstMode)
-        WindowRow("${first.name} – ${second.name}", start, end, running)
+        WindowRow(
+            "${shortName(first.name)} – ${shortName(second.name)}", start, end, running,
+            // A second colour, so a running overlap stands apart from a running session.
+            highlight = Color(0xFFB45309), onHighlight = Color.White,
+        )
     }
 }
 
 @Composable
-private fun WindowRow(name: String, start: LocalTime, end: LocalTime, running: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    val color = if (running) colors.onPrimary else Color.Unspecified
+private fun WindowRow(
+    name: String,
+    start: LocalTime,
+    end: LocalTime,
+    running: Boolean,
+    highlight: Color = MaterialTheme.colorScheme.primary,
+    onHighlight: Color = MaterialTheme.colorScheme.onPrimary,
+) {
+    val color = if (running) onHighlight else Color.Unspecified
     val weight = if (running) FontWeight.Bold else null
     Row(
         Modifier.fillMaxWidth()
-            .background(if (running) colors.primary else Color.Transparent, RoundedCornerShape(8.dp))
+            .background(if (running) highlight else Color.Transparent, RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {

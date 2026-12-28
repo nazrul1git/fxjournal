@@ -63,7 +63,6 @@ private fun ListsTab(settings: AppSettings, viewModel: JournalViewModel) {
     var pairs by remember { mutableStateOf(settings.pairs.joinToString(", ")) }
     var timeframes by remember { mutableStateOf(settings.tradeTimeframes.joinToString(", ")) }
     val marketSessions = remember { settings.marketSessions.map(::WindowDraft).toMutableStateList() }
-    val killZones = remember { settings.killZones.map(::WindowDraft).toMutableStateList() }
     var mistakes by remember { mutableStateOf(settings.mistakeTags.joinToString(", ")) }
     var marketStates by remember { mutableStateOf(settings.marketStates.joinToString(", ")) }
     var actions by remember { mutableStateOf(settings.actions.joinToString(", ")) }
@@ -87,22 +86,16 @@ private fun ListsTab(settings: AppSettings, viewModel: JournalViewModel) {
         HorizontalDivider()
         Text(stringResource(Res.string.windows_hint), style = MaterialTheme.typography.bodySmall)
         WindowsEditor(stringResource(Res.string.sessions), marketSessions, DstRule.NONE)
-        HorizontalDivider()
-        WindowsEditor(stringResource(Res.string.kill_zones), killZones, DstRule.US)
         Button(onClick = {
             val sessionRows = marketSessions.mapNotNull { it.toWindow() }
-            val zoneRows = killZones.mapNotNull { it.toWindow() }
-            if (sessionRows.size != marketSessions.size || zoneRows.size != killZones.size) {
+            if (sessionRows.size != marketSessions.size) {
                 message = badTime
                 return@Button
             }
             val next = settings.copy(
                 pairs = items(pairs),
                 tradeTimeframes = items(timeframes),
-                // The trade form's Session choices are the kill zone names.
-                sessions = zoneRows.map { it.name }.distinct(),
                 marketSessions = sessionRows,
-                killZones = zoneRows,
                 mistakeTags = items(mistakes),
                 marketStates = items(marketStates),
                 actions = items(actions),

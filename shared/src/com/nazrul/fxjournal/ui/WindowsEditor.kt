@@ -26,7 +26,7 @@ class WindowDraft(window: TimeWindow) {
     }
 }
 
-/** Name, start and end of each session or kill zone. New rows get [newRule]. */
+/** Name, start and end of each session. New rows get [newRule]. */
 @Composable
 fun WindowsEditor(title: String, rows: MutableList<WindowDraft>, newRule: DstRule) {
     Text(title, style = MaterialTheme.typography.titleLarge)

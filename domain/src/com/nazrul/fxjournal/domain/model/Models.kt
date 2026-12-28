@@ -122,7 +122,7 @@ data class DailyPlan(
     val lesson: String = "",
 ) : Record
 
-/** Which daylight saving rule moves a session or kill zone. */
+/** Which daylight saving rule moves a session. */
 @Serializable enum class DstRule { NONE, US, UK, AUSTRALIA }
 
 /** Minutes after midnight in Bangladesh time (GMT+6), as in winter (no US or UK summer time). */
@@ -150,7 +150,6 @@ data class AppSettings(
     val premiumDiscount: List<String> = listOf("Premium", "Discount", "Equilibrium"),
     val smt: List<String> = listOf("Yes", "No"),
     val reviews: List<String> = listOf("Yes", "Partial", "No"),
-    val sessions: List<String> = listOf("Asian KZ", "London KZ", "NY KZ", "London Close"),
     val mistakeTags: List<String> = listOf(
         "Good trade", "FOMO", "Early exit", "Revenge trade", "Moved SL",
         "Overtrading", "Late entry", "No setup",
@@ -162,13 +161,10 @@ data class AppSettings(
         window("London", 14, 23, DstRule.UK),
         window("New York", 19, 4, DstRule.US),
     ),
-    val killZones: List<TimeWindow> = listOf(
-        window("Asian KZ", 7, 11, DstRule.US),
-        window("London KZ", 13, 16, DstRule.US),
-        window("NY KZ", 18, 21, DstRule.US),
-        window("London Close", 21, 23, DstRule.US),
-    ),
-)
+) {
+    /** The trade form's Session choices. */
+    val sessions: List<String> get() = marketSessions.map { it.name }.distinct()
+}
 
 /** The content of one backup file or local snapshot. */
 @Serializable
