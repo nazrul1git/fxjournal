@@ -29,7 +29,6 @@ private const val CLEANUP_OFF = "cleanup.off"
 private const val CLEANUP_DONE = "cleanup.done"
 private const val CLEANUP_DAY = "cleanup.day"
 private const val CLEANUP_EVERY = "cleanup.every"
-private const val DESKTOP_VIEW = "view.desktop"
 
 /** [done] is when the clean-up last ran or was switched on. */
 data class CleanupSettings(val enabled: Boolean, val schedule: CleanupSchedule, val done: LocalDate)
@@ -110,16 +109,6 @@ class BackupViewModel(
         preferences[CLEANUP_EVERY] = schedule.everyMonths.toString()
         markCleanupDone(today())
         cleanupState.value = cleanupState.value.copy(schedule = schedule)
-    }
-
-    private val desktopState = MutableStateFlow(preferences[DESKTOP_VIEW] != null)
-
-    /** Forces the wide layout on a small screen. */
-    val desktopView: StateFlow<Boolean> = desktopState.asStateFlow()
-
-    fun setDesktopView(on: Boolean) {
-        preferences[DESKTOP_VIEW] = if (on) "1" else null
-        desktopState.value = on
     }
 
     /** Saves the full backup and a CSV file of every group that has records; returns how many files. */

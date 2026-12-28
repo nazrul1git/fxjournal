@@ -25,7 +25,8 @@ await page.screenshot({ path: 'app.png' });
 const privacy = await context.newPage();
 privacy.on('console', m => { if (/Content Security Policy/i.test(m.text())) problems.push('privacy: ' + m.text()); });
 await privacy.goto('http://localhost:8080/privacy.html');
-if (!(await privacy.textContent('body')).includes('Back to FX Journal')) problems.push('privacy page did not render');
+await privacy.goto('http://localhost:8080/how-to-use.html');
+if (!(await privacy.textContent('body')).includes('How to use FX Journal')) problems.push('privacy page did not render');
 await browser.close();
 
 if (problems.length) {

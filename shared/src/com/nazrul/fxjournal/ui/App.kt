@@ -38,8 +38,8 @@ private enum class Section(val route: String, val label: StringResource, val ico
 }
 
 private const val PRIVACY_URL = "https://nazrul404.github.io/fxjournal/privacy.html"
+private const val HELP_URL = "https://nazrul404.github.io/fxjournal/how-to-use.html"
 private const val FEEDBACK_URL = "https://t.me/FxJournalFeedback"
-private val DESKTOP_WIDTH = 1100.dp
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -84,31 +84,22 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
         }
     }
 
-    val desktop by backup.desktopView.collectAsStateWithLifecycle()
     val links = LocalUriHandler.current
 
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val small = maxWidth < 840.dp
-        val wide = desktop || !small
-        // Desktop view on a small screen keeps text readable and scrolls sideways.
-        val page = if (desktop && maxWidth < DESKTOP_WIDTH) {
-            Modifier.horizontalScroll(rememberScrollState()).requiredWidth(DESKTOP_WIDTH).fillMaxHeight()
-        } else {
-            Modifier.fillMaxSize()
-        }
+        val wide = !small
         Column(Modifier.fillMaxSize()) {
         // The section title and the links share one line, so no empty band is left above the page.
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             val title = Section.entries.firstOrNull { it.route == route } ?: Section.JOURNAL
             Text(stringResource(title.label), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            if (small) TopLink(stringResource(if (desktop) Res.string.mobile_view else Res.string.desktop_view)) {
-                backup.setDesktopView(!desktop)
-            }
             TopLink(stringResource(Res.string.feedback)) { links.openUri(FEEDBACK_URL) }
+            TopLink(stringResource(Res.string.how_to_use)) { links.openUri(HELP_URL) }
             TopLink(stringResource(Res.string.privacy_policy)) { links.openUri(PRIVACY_URL) }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-        Box(page) {
+        Box(Modifier.fillMaxSize()) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
