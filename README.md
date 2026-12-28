@@ -25,3 +25,7 @@ On a computer:
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
 
 The Noto Sans Bengali font is under the [SIL Open Font License](licenses/NotoSansBengali-OFL.txt).
+
+## License
+
+Copyright © 2026 Nazrul Islam ([nazrul404](https://github.com/nazrul404)). All rights reserved. See [LICENSE](LICENSE).
