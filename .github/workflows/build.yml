@@ -35,6 +35,16 @@ jobs:
             jq -R . | jq -s '["./"] + .' > precache.json
           cat precache.json
 
+      - name: Smoke test in a browser (fails on any Content-Security-Policy violation)
+        run: |
+          mkdir /tmp/smoke && cd /tmp/smoke && npm init -y >/dev/null && npm i playwright >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          cp "$GITHUB_WORKSPACE/.github/smoke.mjs" .
+          (cd "$GITHUB_WORKSPACE/build/tasks/_webApp_buildWasmJsAppWasmJsRelease" && python3 -m http.server 8080 >/dev/null 2>&1 &)
+          sleep 2
+          cat "$GITHUB_WORKSPACE/build/tasks/_webApp_buildWasmJsAppWasmJsRelease/index.html"
+          node smoke.mjs
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/tasks/_webApp_buildWasmJsAppWasmJsRelease
