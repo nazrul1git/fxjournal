@@ -23,8 +23,9 @@ fun TimeTab(viewModel: BackupViewModel) {
     var format by remember { mutableStateOf(TimeDisplay.dateFormat) }
     var hours24 by remember { mutableStateOf(TimeDisplay.use24Hour) }
     var offset by remember { mutableStateOf(formatGmtOffset(TimeDisplay.offsetMinutes).removePrefix("GMT")) }
+    var auto by remember { mutableStateOf(TimeDisplay.autoOffset) }
     var saved by remember { mutableStateOf(false) }
-    val minutes = parseGmtOffset(offset)
+    val minutes = if (auto) TimeDisplay.deviceOffsetMinutes() else parseGmtOffset(offset)
     val date = today()
 
     Choices(
@@ -59,9 +60,19 @@ fun TimeTab(viewModel: BackupViewModel) {
         style = MaterialTheme.typography.bodySmall,
     )
     Text(stringResource(Res.string.dst_hint), style = MaterialTheme.typography.bodySmall)
-    Field(stringResource(Res.string.gmt_offset), offset) {
-        offset = it
+    Choices(
+        stringResource(Res.string.gmt_mode),
+        listOf("auto" to stringResource(Res.string.gmt_auto), "manual" to stringResource(Res.string.gmt_manual)),
+        if (auto) "auto" else "manual",
+    ) {
+        auto = it == "auto"
         saved = false
+    }
+    if (!auto) {
+        Field(stringResource(Res.string.gmt_offset), offset) {
+            offset = it
+            saved = false
+        }
     }
     Text(stringResource(if (minutes == null) Res.string.gmt_wrong else Res.string.gmt_hint))
     if (minutes != null) {
@@ -70,7 +81,7 @@ fun TimeTab(viewModel: BackupViewModel) {
     Button(
         enabled = minutes != null,
         onClick = {
-            viewModel.saveTimeDisplay(minutes!!, format, hours24)
+            viewModel.saveTimeDisplay(if (auto) null else minutes, format, hours24)
             saved = true
         },
     ) { Text(stringResource(Res.string.save)) }

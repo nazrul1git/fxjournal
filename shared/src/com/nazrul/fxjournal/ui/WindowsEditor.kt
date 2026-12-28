@@ -1,5 +1,6 @@
 package com.nazrul.fxjournal.ui
 
+import com.nazrul.fxjournal.domain.model.dstRuleFor
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,7 +23,7 @@ class WindowDraft(window: TimeWindow) {
     fun toWindow(): TimeWindow? {
         val from = parseTime(start) ?: return null
         val to = parseTime(end) ?: return null
-        return if (name.isBlank()) null else TimeWindow(name.trim(), from, to, dst)
+        return if (name.isBlank()) null else TimeWindow(name.trim(), from, to, if (dst == DstRule.NONE) dstRuleFor(name) else dst)
     }
 }
 

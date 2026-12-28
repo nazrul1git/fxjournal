@@ -53,7 +53,9 @@ class LocalJournalRepository(private val store: LocalStore) : JournalRepository 
         val oldSydney = TimeWindow("Sydney", 4 * 60, 13 * 60, DstRule.AUSTRALIA)
         return current.copy(
             marketSessions = current.marketSessions.map {
-                if (it == oldSydney) it.copy(start = 3 * 60, end = 12 * 60) else it
+                val row = if (it == oldSydney) it.copy(start = 3 * 60, end = 12 * 60) else it
+                // A session added again by hand was saved without its daylight saving rule.
+                if (row.dst == DstRule.NONE) row.copy(dst = dstRuleFor(row.name)) else row
             },
         )
     }

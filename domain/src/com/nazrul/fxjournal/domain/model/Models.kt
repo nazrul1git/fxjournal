@@ -129,6 +129,14 @@ data class DailyPlan(
 @Serializable
 data class TimeWindow(val name: String, val start: Int, val end: Int, val dst: DstRule = DstRule.NONE)
 
+/** The daylight saving rule a session of this name follows; other names keep [otherwise]. */
+fun dstRuleFor(name: String, otherwise: DstRule = DstRule.NONE): DstRule = when (name.trim().lowercase()) {
+    "sydney" -> DstRule.AUSTRALIA
+    "london" -> DstRule.UK
+    "new york" -> DstRule.US
+    else -> otherwise
+}
+
 private fun window(name: String, start: Int, end: Int, dst: DstRule) = TimeWindow(name, start * 60, end * 60, dst)
 
 /** User-editable lists and preferences. Never removed by Reset. */

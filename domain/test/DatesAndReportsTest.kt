@@ -1,4 +1,6 @@
 import com.nazrul.fxjournal.domain.calc.*
+import com.nazrul.fxjournal.domain.model.dstRuleFor
+import com.nazrul.fxjournal.domain.model.DstRule
 import com.nazrul.fxjournal.domain.model.AppSettings
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
@@ -81,6 +83,18 @@ class DatesAndReportsTest {
         assertEquals("18:00", start(newYork, "2027-03-20"))
         assertEquals("13:00", start(london, "2027-03-28"))
         assertEquals("18:00", start(newYork, "2026-12-27", DstMode.SUMMER))
+    }
+
+    @Test fun autoDstChangesOnTheRightDays() {
+        fun shift(rule: DstRule, day: String) = dstShift(rule, date(day), DstMode.AUTO)
+        assertEquals(listOf(0, -60), listOf("2027-03-13", "2027-03-14").map { shift(DstRule.US, it) })
+        assertEquals(listOf(-60, 0), listOf("2027-11-06", "2027-11-07").map { shift(DstRule.US, it) })
+        assertEquals(listOf(0, -60), listOf("2027-03-27", "2027-03-28").map { shift(DstRule.UK, it) })
+        assertEquals(listOf(-60, 0), listOf("2027-10-30", "2027-10-31").map { shift(DstRule.UK, it) })
+        assertEquals(listOf(-60, 0), listOf("2027-04-03", "2027-04-04").map { shift(DstRule.AUSTRALIA, it) })
+        assertEquals(listOf(0, -60), listOf("2027-10-02", "2027-10-03").map { shift(DstRule.AUSTRALIA, it) })
+        assertEquals(DstRule.UK, dstRuleFor(" london "))
+        assertEquals(DstRule.NONE, dstRuleFor("Tokyo"))
     }
 
     @Test fun sessionOverlaps() {

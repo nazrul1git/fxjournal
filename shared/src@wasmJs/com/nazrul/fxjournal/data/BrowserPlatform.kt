@@ -27,6 +27,8 @@ fun deviceName(): String = js(
 }""",
 )
 
+private fun deviceOffset(): Int = js("{ return -new Date().getTimezoneOffset(); }")
+
 private fun listenHidden(action: () -> Unit): Unit =
     js("{ document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') action(); }); }")
 
@@ -52,6 +54,7 @@ private fun chooseFile(accept: String, onText: (String) -> Unit): Unit = js(
 )
 
 class BrowserPlatform : Platform {
+    override fun gmtOffsetMinutes(): Int = deviceOffset()
     override fun onHidden(action: () -> Unit) = listenHidden(action)
     override fun saveTextFile(name: String, text: String) = download(name, text)
     override fun pickTextFile(accept: String, onText: (String) -> Unit) = chooseFile(accept, onText)

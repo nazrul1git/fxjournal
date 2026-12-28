@@ -48,10 +48,10 @@ class BackupViewModel(
     val state: StateFlow<BackupState> = manager.status
     init {
         // Before anything below asks for today's date.
-        TimeDisplay.load(preferences)
+        TimeDisplay.load(preferences, platform::gmtOffsetMinutes)
     }
 
-    fun saveTimeDisplay(offset: Int, format: DateFormat, hours24: Boolean) =
+    fun saveTimeDisplay(offset: Int?, format: DateFormat, hours24: Boolean) =
         TimeDisplay.save(preferences, offset, format, hours24)
 
     /** Settings go back to how a new install has them; records stay. A snapshot is saved first. */
