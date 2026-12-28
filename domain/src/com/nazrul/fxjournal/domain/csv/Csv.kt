@@ -45,7 +45,7 @@ fun parseCsv(text: String): List<List<String>> {
 
 /** Text that a spreadsheet would run as a formula is prefixed with an apostrophe. */
 private fun cell(value: String): String {
-    val safe = if (value.firstOrNull() in listOf('=', '+', '@') || (value.startsWith("-") && value.drop(1).toDoubleOrNull() == null && value.length > 1)) {
+    val safe = if (value.firstOrNull() in listOf('=', '+', '@', '\t', '\r') || (value.startsWith("-") && value.drop(1).toDoubleOrNull() == null && value.length > 1)) {
         "'$value"
     } else {
         value
