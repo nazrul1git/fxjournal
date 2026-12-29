@@ -21,6 +21,22 @@ try {
 } catch {
     problems.push('The app did not draw a canvas.');
 }
+if (await page.locator('#splash').count()) problems.push('The loading animation stayed on screen.');
+
+// Hold back the app file, so the loading animation can be seen.
+const slow = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
+const waiting = await slow.newPage();
+await waiting.route('**/*.wasm', () => {});
+await waiting.goto('http://localhost:8080/', { waitUntil: 'commit' });
+try {
+    await waiting.waitForSelector('#splash .bars', { timeout: 20000 });
+    await waiting.waitForTimeout(500);
+    await waiting.screenshot({ path: 'splash.png' });
+} catch {
+    problems.push('The loading animation did not show.');
+}
+await slow.close();
+
 // Phone screenshots of every section, for checking the design.
 await page.setViewportSize({ width: 390, height: 844 });
 for (const [index, name] of ['dashboard', 'journal', 'analysis', 'calendar', 'settings'].entries()) {

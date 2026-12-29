@@ -27,7 +27,7 @@ jobs:
       - name: Prepare offline files
         run: |
           cd build/tasks/_webApp_buildWasmJsAppWasmJsRelease
-          for file in index.html sw.js update.js manifest.webmanifest privacy.html how-to-use.html recover.js icon-192.png icon-512.png; do
+          for file in index.html sw.js update.js manifest.webmanifest privacy.html how-to-use.html recover.js loader.js icon-192.png icon-512.png; do
             test -f "$file" || { echo "missing $file"; exit 1; }
           done
           sed -i "s/__BUILD__/$GITHUB_SHA/" sw.js
@@ -63,7 +63,7 @@ jobs:
         run: |
           cd /tmp/smoke
           sudo apt-get install -y imagemagick >/dev/null
-          montage dashboard.png journal.png analysis.png calendar.png settings.png dashboard-dark.png -tile 3x2 -geometry 300x+4+4 -background magenta -quality 70 sheet.jpg
+          montage dashboard.png journal.png analysis.png calendar.png settings.png dashboard-dark.png splash.png -tile 4x2 -geometry 300x+4+4 -background magenta -quality 70 sheet.jpg
           echo SHEETSTART; base64 -w 2000 sheet.jpg; echo SHEETEND
 
       - uses: actions/upload-artifact@v4
