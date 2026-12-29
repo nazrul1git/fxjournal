@@ -2,7 +2,7 @@ name: Build and deploy
 
 on:
   push:
-    branches: [main, restyle]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -57,14 +57,6 @@ jobs:
           else
             npx --yes wrangler@4 deploy
           fi
-
-      - name: Print screenshots into the log (preview branch only)
-        if: github.ref == 'refs/heads/restyle'
-        run: |
-          cd /tmp/smoke
-          sudo apt-get install -y imagemagick >/dev/null
-          montage dashboard.png journal.png analysis.png calendar.png settings.png dashboard-dark.png splash.png -tile 4x2 -geometry 300x+4+4 -background magenta -quality 70 sheet.jpg
-          echo SHEETSTART; base64 -w 2000 sheet.jpg; echo SHEETEND
 
       - uses: actions/upload-artifact@v4
         with:
