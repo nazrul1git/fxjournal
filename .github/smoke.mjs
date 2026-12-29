@@ -21,7 +21,17 @@ try {
 } catch {
     problems.push('The app did not draw a canvas.');
 }
-await page.screenshot({ path: 'app.png' });
+// Phone screenshots of every section, for checking the design.
+await page.setViewportSize({ width: 390, height: 844 });
+for (const [index, name] of ['dashboard', 'journal', 'analysis', 'calendar', 'settings'].entries()) {
+    await page.mouse.click(39 + 78 * index, 810);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: name + '.png' });
+}
+await page.emulateMedia({ colorScheme: 'dark' });
+await page.mouse.click(39, 810);
+await page.waitForTimeout(1500);
+await page.screenshot({ path: 'dashboard-dark.png' });
 
 // Take the drawing surface away, as an idle phone does: the page must reload and draw again.
 await page.evaluate(() => {

@@ -21,6 +21,7 @@ import com.nazrul.fxjournal.domain.model.AppSettings
 import com.nazrul.fxjournal.domain.model.TimeWindow
 import kotlinx.datetime.LocalDate
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import kotlinx.coroutines.delay
@@ -91,17 +92,24 @@ private fun Overview(state: JournalState, accounts: List<Account>, trades: List<
         Kpi(stringResource(Res.string.win_streak), stats.maxWinStreak.toString(), plain),
         Kpi(stringResource(Res.string.loss_streak), stats.maxLossStreak.toString(), plain),
     )
-    val columns = if (wide) 6 else 2
-    kpis.chunked(columns).forEach { row ->
+    // The two figures that matter most stand out; the rest follow in a grid.
+    BalanceCard(kpis[3], kpis[0])
+    val columns = if (wide) 5 else 2
+    kpis.filterIndexed { index, _ -> index != 0 && index != 3 }.chunked(columns).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             row.forEach { kpi ->
-                Card(Modifier.weight(1f)) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(kpi.label, style = MaterialTheme.typography.labelMedium)
+                Panel(Modifier.weight(1f)) {
+                    Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                        Text(
+                            kpi.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Text(kpi.value, style = MaterialTheme.typography.titleLarge, color = kpi.color)
                     }
                 }
             }
+            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 
@@ -118,6 +126,28 @@ private fun Overview(state: JournalState, accounts: List<Account>, trades: List<
         GroupTable(stringResource(Res.string.by_mistake), statisticsBy(trades) { it.trade.plan.mistakeTag ?: none })
     }
     SessionsCard(state.data.settings)
+}
+
+@Composable
+private fun BalanceCard(balance: Kpi, profit: Kpi) {
+    val colors = listOf(Color(0xFF0B3B2E), Color(0xFF14684F))
+    val soft = Color(0xFFB7DCCD)
+    Box(
+        Modifier.fillMaxWidth()
+            .background(Brush.linearGradient(colors), RoundedCornerShape(18.dp))
+            .padding(18.dp),
+    ) {
+        Column {
+            Text(balance.label, style = MaterialTheme.typography.labelLarge, color = soft)
+            Text(balance.value, style = MaterialTheme.typography.headlineMedium, color = Color.White)
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(profit.label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = soft)
+                // The sign carries the meaning on this dark card.
+                Text(profit.value, style = MaterialTheme.typography.titleLarge, color = Color.White)
+            }
+        }
+    }
 }
 
 @Composable
@@ -150,8 +180,8 @@ private fun SessionsCard(settings: AppSettings) {
         }
     }
     val date = localDate(time, TimeDisplay.offsetMinutes)
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Panel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(Res.string.sessions), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 "${stringResource(Res.string.time_now)} ${timeText(localTime(time, TimeDisplay.offsetMinutes))} · " +

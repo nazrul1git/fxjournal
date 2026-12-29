@@ -151,8 +151,8 @@ fun MessageDialog(message: String, onDismiss: () -> Unit) {
 /** A card on phones. */
 @Composable
 fun RecordCard(onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+    Panel(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
     }
 }
 

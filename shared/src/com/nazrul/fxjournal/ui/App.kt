@@ -1,7 +1,9 @@
 package com.nazrul.fxjournal.ui
 
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -48,7 +50,7 @@ fun App() {
     val bangla by preloadFont(Res.font.noto_sans_bengali)
     val fonts = LocalFontFamilyResolver.current
     LaunchedEffect(bangla) { bangla?.let { fonts.preload(FontFamily(it)) } }
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+    AppTheme {
         Surface(Modifier.fillMaxSize()) { Shell() }
     }
 }
@@ -90,13 +92,32 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
         val small = maxWidth < 840.dp
         val wide = !small
         Column(Modifier.fillMaxSize()) {
-        // The section title and the links share one line, so no empty band is left above the page.
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            val title = Section.entries.firstOrNull { it.route == route } ?: Section.JOURNAL
-            Text(stringResource(title.label), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            TopLink(stringResource(Res.string.feedback)) { links.openUri(FEEDBACK_URL) }
-            TopLink(stringResource(Res.string.how_to_use)) { links.openUri(HELP_URL) }
-            TopLink(stringResource(Res.string.privacy_policy)) { links.openUri(PRIVACY_URL) }
+        // The brand, the section and the links share one bar, so no empty band is left above the page.
+        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val title = Section.entries.firstOrNull { it.route == route } ?: Section.JOURNAL
+                    Box(
+                        Modifier.size(34.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("FX", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+                    }
+                    Text(
+                        stringResource(title.label),
+                        Modifier.weight(1f).padding(start = 10.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                    )
+                    TopLink(stringResource(Res.string.feedback)) { links.openUri(FEEDBACK_URL) }
+                    TopLink(stringResource(Res.string.how_to_use)) { links.openUri(HELP_URL) }
+                    TopLink(stringResource(Res.string.privacy_policy)) { links.openUri(PRIVACY_URL) }
+                }
+                HorizontalDivider()
+            }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
         Box(Modifier.fillMaxSize()) {
@@ -160,7 +181,12 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
 
 @Composable
 private fun TopLink(text: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 6.dp)) {
-        Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 5.dp)) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }

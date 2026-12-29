@@ -2,7 +2,7 @@ name: Build and deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, restyle]
   workflow_dispatch:
 
 permissions:
@@ -46,6 +46,7 @@ jobs:
           node smoke.mjs
 
       - name: Deploy to Cloudflare (skipped until both secrets are set)
+        if: github.ref == 'refs/heads/main'
         continue-on-error: true # a Cloudflare problem must not stop the GitHub Pages release
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -57,6 +58,11 @@ jobs:
             npx --yes wrangler@4 deploy
           fi
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: /tmp/smoke/*.png
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/tasks/_webApp_buildWasmJsAppWasmJsRelease
@@ -67,6 +73,7 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
