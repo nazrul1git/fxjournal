@@ -36,6 +36,8 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
         const cache = await caches.open(CACHE);
         const cached = await cache.match(request, { ignoreSearch: true });
-        return cached || fetch(request);
+        if (!cached) return fetch(request);
+        // Some hosts redirect page addresses, and a browser rejects a stored redirected page.
+        return cached.redirected ? new Response(cached.body, cached) : cached;
     })());
 });
