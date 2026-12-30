@@ -14,5 +14,8 @@ interface Platform {
     fun pickTextFile(accept: String, onText: (String) -> Unit)
 
     /** Opens the screen that passes a backup straight to another browser. An empty [backup] can only receive. */
+    /** True when the app was opened from a transfer QR code. */
+    fun openedFromTransferLink(): Boolean
+
     fun directTransfer(backup: String, onReceived: (String) -> Unit)
 }

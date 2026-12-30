@@ -69,6 +69,7 @@ class BackupViewModel(
     init {
         platform.onHidden { takeSnapshot() }
         attempt { manager.refreshSnapshots() }
+        if (platform.openedFromTransferLink()) directTransfer()
         // About a minute after the last change; a new change restarts the wait, never a running upload.
         viewModelScope.launch {
             repository.data.drop(1).collectLatest {

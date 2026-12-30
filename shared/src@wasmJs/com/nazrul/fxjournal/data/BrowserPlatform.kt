@@ -56,7 +56,10 @@ private fun chooseFile(accept: String, onText: (String) -> Unit): Unit = js(
 private fun transfer(backup: String, onReceived: (String) -> Unit): Unit =
     js("{ window.fxTransfer(backup, text => onReceived(text)); }")
 
+private fun scannedLink(): Boolean = js("{ return window.fxScanned ? window.fxScanned() : false; }")
+
 class BrowserPlatform : Platform {
+    override fun openedFromTransferLink(): Boolean = scannedLink()
     override fun gmtOffsetMinutes(): Int = deviceOffset()
     override fun onHidden(action: () -> Unit) = listenHidden(action)
     override fun saveTextFile(name: String, text: String) = download(name, text)

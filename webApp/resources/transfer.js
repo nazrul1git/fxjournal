@@ -29,7 +29,7 @@
     async function derive(code) {
         const base = await crypto.subtle.importKey('raw', text.encode(code), 'PBKDF2', false, ['deriveBits']);
         const bits = new Uint8Array(await crypto.subtle.deriveBits(
-            { name: 'PBKDF2', hash: 'SHA-256', salt: text.encode('fxjournal-transfer-2'), iterations: 200000 }, base, 512));
+            { name: 'PBKDF2', hash: 'SHA-256', salt: text.encode('fxjournal-transfer-3'), iterations: 1000 } /* the code is long and random, so no slow stretching is needed */, base, 512));
         const name = 'fxj' + Array.from(bits.slice(0, 20), b => b.toString(16).padStart(2, '0')).join('');
         const key = await crypto.subtle.importKey('raw', bits.slice(32), 'AES-GCM', false, ['encrypt', 'decrypt']);
         return { name, key };
@@ -65,6 +65,21 @@
         '#fx-transfer button:disabled{opacity:.5}' +
         '#fx-transfer input,#fx-transfer .code{box-sizing:border-box;display:block;width:100%;margin:8px 0;padding:12px;border:1px solid #94a3b8;border-radius:10px;background:#fff;color:#0f172a;font:700 19px/1.4 monospace;text-align:center;text-transform:uppercase;user-select:all}' +
         '#fx-transfer .status{font-weight:700;min-height:1.5em}';
+
+    // A scanned QR code opens the app with the transfer code after "#", which never reaches a server.
+    let scanned = (location.hash.match(/^#receive=([A-Za-z0-9-]+)$/) || [])[1] || '';
+    if (scanned) history.replaceState(null, '', location.pathname + location.search);
+    window.fxScanned = () => scanned !== '';
+
+    function qrImage(link) {
+        const qr = qrcode(0, 'M');
+        qr.addData(link);
+        qr.make();
+        const image = element('img', { src: qr.createDataURL(6, 24), alt: 'QR code for the other device' });
+        image.style.cssText = 'display:block;width:100%;max-width:260px;margin:8px auto;image-rendering:pixelated;background:#fff';
+        image.dataset.link = link;
+        return image;
+    }
 
     window.fxTransfer = function (backupText, onReceived) {
         if (document.getElementById('fx-transfer')) return;
@@ -132,7 +147,9 @@
                 });
             });
             body.textContent = '';
-            element('p', { textContent: 'Type this code on the other device, and keep this page open.' }, body);
+            element('p', { textContent: "Scan with the other device's camera, and keep this page open." }, body);
+            body.appendChild(qrImage(location.origin + location.pathname + '#receive=' + shown(code)));
+            element('p', { textContent: 'Or type this code there:' }, body);
             element('div', { className: 'code', textContent: shown(code) }, body);
             element('button', {
                 textContent: 'Copy code',
@@ -195,6 +212,11 @@
         } else if (!backupText) {
             sendButton.disabled = true;
             say('This browser has no records to send.');
+        }
+        if (scanned && !receiveButton.disabled) {
+            input.value = scanned;
+            scanned = '';
+            receiveButton.click();
         }
     };
 })();

@@ -100,6 +100,22 @@ console.log('TRANSFER DIRECT: ' + direct);
 if (direct !== 'OK') problems.push('Direct transfer failed: ' + direct);
 // The relay is what different networks may need; it is reported, not required.
 console.log('TRANSFER RELAY ONLY: ' + await transfer('relay'));
+// A scanned QR link must open the app and receive by itself.
+const shower = await context.newPage();
+await shower.goto('http://localhost:8080/');
+await shower.evaluate(() => window.fxTransfer(JSON.stringify({ test: 1 }), () => {}));
+await shower.click('#fx-transfer button:text-is("Send: get a code")');
+const link = await shower.locator('#fx-transfer img').getAttribute('data-link', { timeout: 30000 });
+await shower.screenshot({ path: 'qr.png' });
+const scanner = await context.newPage();
+const began = Date.now();
+await scanner.goto(link);
+try {
+    await shower.waitForFunction(() => /^Sent/.test(document.querySelector('#fx-transfer .status').textContent), null, { timeout: 90000 });
+    console.log('TRANSFER QR: OK in ' + (Date.now() - began) + ' ms including app start');
+} catch {
+    problems.push('QR transfer failed: ' + await scanner.locator('#fx-transfer .status').textContent({ timeout: 2000 }).catch(() => 'no screen'));
+}
 await browser.close();
 
 if (problems.length) {
