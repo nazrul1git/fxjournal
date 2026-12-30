@@ -5,5 +5,6 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "durable_objects": { "bindings": [{ "name": "DROP", "class_name": "Drop" }] },
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4041", "simple": { "limit": 30, "period": 60 } }],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Drop"] }]
 }

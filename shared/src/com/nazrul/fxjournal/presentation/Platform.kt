@@ -17,6 +17,11 @@ interface Platform {
     /** Gives the transfer's Merge screen a way to read and write the data. */
     fun bindSync(read: () -> String, apply: (String, String, Boolean) -> Unit)
 
+    fun openLockSettings()
+
+    /** Asks for a password and downloads [backup] encrypted with it. */
+    fun saveEncrypted(backup: String, name: String)
+
     /** True when the app was opened from a transfer QR code. */
     fun openedFromTransferLink(): Boolean
 

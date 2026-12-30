@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Run unit tests
         run: ./kotlin test -m domain -p jvm
@@ -35,7 +35,7 @@ jobs:
             echo "ACCOUNT ID ${#CLOUDFLARE_ACCOUNT_ID} characters"
             echo "::error::Cloudflare secrets are not set."; exit 1
           fi
-          (cd relay && npx --yes wrangler@4 deploy) 2>&1 | tee /tmp/relay.log
+          (cd relay && npx --yes wrangler@4.177.0 deploy) 2>&1 | tee /tmp/relay.log
           test "${PIPESTATUS[0]}" = 0
           url=$(grep -oE 'https://fxjournal-transfer\.[a-z0-9-]+\.workers\.dev' /tmp/relay.log | head -1)
           test -n "$url" || { echo "::error::No relay address. Is a workers.dev subdomain set up?"; exit 1; }
@@ -52,7 +52,7 @@ jobs:
       - name: Prepare offline files
         run: |
           cd build/tasks/_webApp_buildWasmJsAppWasmJsRelease
-          for file in index.html sw.js update.js manifest.webmanifest privacy.html how-to-use.html recover.js loader.js transfer.js sync.js qrcode.js icon-192.png icon-512.png; do
+          for file in index.html sw.js update.js manifest.webmanifest privacy.html how-to-use.html recover.js loader.js transfer.js sync.js lock.js qrcode.js icon-192.png icon-512.png; do
             test -f "$file" || { echo "missing $file"; exit 1; }
           done
           sed -i "s/__BUILD__/$GITHUB_SHA/" sw.js
@@ -62,7 +62,7 @@ jobs:
 
       - name: Smoke test in a browser (fails on any Content-Security-Policy violation)
         run: |
-          mkdir /tmp/smoke && cd /tmp/smoke && npm init -y >/dev/null && npm i playwright >/dev/null
+          mkdir /tmp/smoke && cd /tmp/smoke && npm init -y >/dev/null && npm i playwright@1.66.1 >/dev/null
           npx playwright install --with-deps chromium >/dev/null
           cp "$GITHUB_WORKSPACE/.github/smoke.mjs" .
           (cd "$GITHUB_WORKSPACE/build/tasks/_webApp_buildWasmJsAppWasmJsRelease" && python3 -m http.server 8080 >/dev/null 2>&1 &)
@@ -80,15 +80,15 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "Cloudflare secrets are not set; skipping."
           else
-            npx --yes wrangler@4 deploy
+            npx --yes wrangler@4.177.0 deploy
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: screenshots
           path: /tmp/smoke/*.png
 
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: build/tasks/_webApp_buildWasmJsAppWasmJsRelease
 
@@ -104,4 +104,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

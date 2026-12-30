@@ -56,6 +56,7 @@
             throw new Error('Could not reach the transfer service. Check your internet and try again.');
         }
         if (response.status === 404) throw new Error('Nothing found. Check the code. A code works once and lasts 15 minutes.');
+        if (response.status === 429) throw new Error('Too many tries. Wait a minute and try again.');
         if (response.status === 413) throw new Error('The journal is too large to transfer. Use a backup file.');
         if (!response.ok) throw new Error('The transfer service is not available now. Try later or use a backup file.');
         return response;

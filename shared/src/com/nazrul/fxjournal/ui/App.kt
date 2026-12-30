@@ -39,8 +39,8 @@ private enum class Section(val route: String, val label: StringResource, val ico
     MORE("more", Res.string.nav_more, Res.drawable.ic_more),
 }
 
-private const val PRIVACY_URL = "https://nazrul404.github.io/fxjournal/privacy.html"
-private const val HELP_URL = "https://nazrul404.github.io/fxjournal/how-to-use.html"
+private const val PRIVACY_URL = "privacy.html"
+private const val HELP_URL = "how-to-use.html"
 private const val FEEDBACK_URL = "https://t.me/FxJournalFeedback"
 
 @OptIn(ExperimentalResourceApi::class)

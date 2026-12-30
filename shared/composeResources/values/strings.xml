@@ -195,6 +195,8 @@
     <string name="restore_confirm">Replace everything on this device with this backup? A snapshot of the current data is saved first.</string>
     <string name="records">records</string>
     <string name="no_backups">No backups yet.</string>
+    <string name="download_encrypted">Download encrypted backup</string>
+    <string name="app_lock">App lock (PIN)</string>
     <string name="snapshots">Snapshots on this device</string>
     <string name="delete_older">Delete all except the latest</string>
     <string name="delete_older_confirm">Delete the older snapshots and keep only the latest one? This cannot be undone.</string>

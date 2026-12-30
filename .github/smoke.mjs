@@ -161,6 +161,46 @@ try {
 } catch (e) {
     problems.push('Merge failed: ' + e.message.split('\n')[0]);
 }
+// App lock and the encrypted backup, in a browser of their own.
+try {
+    const own = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true });
+    const p = await own.newPage();
+    p.on('console', m => { if (/Content Security Policy/i.test(m.text())) problems.push('lock: ' + m.text()); });
+    await p.goto('http://localhost:8080/');
+    await p.evaluate(() => window.fxLock.settings());
+    const pins = p.locator('#fx-transfer input');
+    await pins.nth(0).fill('2580');
+    await pins.nth(1).fill('2580');
+    await p.click('#fx-transfer button:text-is("Turn on")');
+    await p.waitForFunction(() => /is on/.test(document.querySelector('#fx-transfer .status').textContent));
+    await p.reload();
+    await p.fill('#fx-lock input', '1111');
+    await p.click('#fx-lock button');
+    await p.waitForSelector('#fx-lock >> text=Wrong PIN.');
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(500);
+    if (!(await p.locator('#fx-lock[open]').count())) throw new Error('Escape closed the lock');
+    await p.fill('#fx-lock input', '2580');
+    await p.click('#fx-lock button');
+    await p.waitForSelector('#fx-lock', { state: 'detached' });
+    console.log('APP LOCK: OK');
+    await p.evaluate(() => window.fxLock.save('{"secret":"বাংলা"}', 'backup.json'));
+    await pins.nth(0).fill('long password');
+    await pins.nth(1).fill('long password');
+    const download = p.waitForEvent('download');
+    await p.click('#fx-transfer button:text-is("Download")');
+    const file = (await import('node:fs')).readFileSync(await (await download).path(), 'utf8');
+    if (file.includes('secret')) throw new Error('the backup is readable');
+    await p.click('#fx-transfer button:text-is("Close")');
+    await p.evaluate(file => window.fxLock.open(file, text => { window.opened = text; }), file);
+    await p.fill('#fx-transfer input', 'long password');
+    await p.click('#fx-transfer button:text-is("Open")');
+    await p.waitForFunction(() => window.opened === '{"secret":"বাংলা"}');
+    console.log('ENCRYPTED BACKUP: OK');
+} catch (e) {
+    problems.push('Lock or encrypted backup failed: ' + e.message.split('\n')[0]);
+}
 await browser.close();
 
 if (problems.length) {

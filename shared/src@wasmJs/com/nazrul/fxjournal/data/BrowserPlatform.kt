@@ -60,6 +60,13 @@ private fun bind(read: () -> String, apply: (String, String, Boolean) -> Unit): 
     "{ window.fxSync.bind(() => read(), (expected, next, keep) => apply(expected, next, keep)); }",
 )
 
+private fun lockSettings(): Unit = js("{ window.fxLock.settings(); }")
+
+private fun saveLocked(backup: String, name: String): Unit = js("{ window.fxLock.save(backup, name); }")
+
+/** Asks for the password first if the chosen file is encrypted. */
+private fun unlock(text: String, onText: (String) -> Unit): Unit = js("{ window.fxLock.open(text, t => onText(t)); }")
+
 private fun scannedLink(): Boolean = js("{ return window.fxScanned ? window.fxScanned() : false; }")
 
 class BrowserPlatform : Platform {
@@ -68,6 +75,8 @@ class BrowserPlatform : Platform {
     override fun gmtOffsetMinutes(): Int = deviceOffset()
     override fun onHidden(action: () -> Unit) = listenHidden(action)
     override fun saveTextFile(name: String, text: String) = download(name, text)
-    override fun pickTextFile(accept: String, onText: (String) -> Unit) = chooseFile(accept, onText)
+    override fun pickTextFile(accept: String, onText: (String) -> Unit) = chooseFile(accept) { unlock(it, onText) }
+    override fun openLockSettings() = lockSettings()
+    override fun saveEncrypted(backup: String, name: String) = saveLocked(backup, name)
     override fun directTransfer(backup: String, onReceived: (String) -> Unit) = transfer(backup, onReceived)
 }

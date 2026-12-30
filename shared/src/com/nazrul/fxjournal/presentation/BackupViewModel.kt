@@ -157,6 +157,11 @@ class BackupViewModel(
 
     fun downloadBackup() = platform.saveTextFile("fxjournal-backup-${today()}.json", manager.exportFile())
 
+    fun downloadEncryptedBackup() =
+        platform.saveEncrypted(manager.exportFile(), "fxjournal-backup-encrypted-${today()}.json")
+
+    fun openLockSettings() = platform.openLockSettings()
+
     /** The file is checked first; nothing changes until the user confirms the preview. */
     fun restoreFromFile() = platform.pickTextFile(".json,application/json") { text ->
         attempt { preview(decodeBackup(text)) }

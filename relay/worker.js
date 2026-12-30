@@ -24,6 +24,9 @@ export default {
             'Vary': 'Origin',
         };
         if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+        // Slows down anyone who floods the relay, counted per address.
+        const { success } = await env.LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+        if (!success) return new Response('Too many requests', { status: 429, headers: cors });
         const match = url.pathname.match(/^\/t\/([0-9a-f]{64})$/);
         if (!match) return new Response('Not found', { status: 404, headers: cors });
         if (Number(request.headers.get('Content-Length') || 0) > MAX_BYTES) {
