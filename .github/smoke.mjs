@@ -69,29 +69,37 @@ privacy.on('console', m => { if (/Content Security Policy/i.test(m.text())) prob
 await privacy.goto('http://localhost:8080/privacy.html');
 await privacy.goto('http://localhost:8080/how-to-use.html');
 if (!(await privacy.textContent('body')).includes('How to use FX Journal')) problems.push('privacy page did not render');
-// Direct transfer between two pages: the text must arrive unchanged.
+// Direct transfer through the real services: the text must arrive unchanged.
 const sample = JSON.stringify({ note: 'বাংলা '.repeat(20000) });
-const sender = await context.newPage();
-const receiver = await context.newPage();
-await sender.goto('http://localhost:8080/');
-await receiver.goto('http://localhost:8080/');
-try {
-    await sender.evaluate(text => window.fxTransfer(text, () => {}), sample);
-    await receiver.evaluate(() => window.fxTransfer('', text => { window.received = text; }));
-    await sender.click('#fx-transfer >> text=Send from this browser');
-    const offer = await sender.locator('#fx-transfer textarea[readonly]').inputValue({ timeout: 20000 });
-    await receiver.click('#fx-transfer >> text=Receive on this browser');
-    await receiver.fill('#fx-transfer textarea', offer);
-    await receiver.click('#fx-transfer >> text=Make reply code');
-    const answer = await receiver.locator('#fx-transfer textarea[readonly]').inputValue({ timeout: 20000 });
-    await sender.fill('#fx-transfer textarea:not([readonly])', answer);
-    await sender.click('#fx-transfer >> text=Connect');
-    await receiver.waitForFunction(() => window.received, null, { timeout: 30000 });
-    if (await receiver.evaluate(() => window.received) !== sample) problems.push('Direct transfer changed the data.');
-    console.log('Direct transfer code length: ' + offer.length);
-} catch (e) {
-    problems.push('Direct transfer failed: ' + e.message);
+async function transfer(policy) {
+    const pages = [await context.newPage(), await context.newPage()];
+    for (const p of pages) {
+        p.on('console', m => { if (/Content Security Policy/i.test(m.text())) problems.push('transfer: ' + m.text()); });
+        await p.goto('http://localhost:8080/');
+        await p.evaluate(value => { window.fxTransferPolicy = value; }, policy);
+    }
+    const [sender, receiver] = pages;
+    try {
+        await sender.evaluate(text => window.fxTransfer(text, () => {}), sample);
+        await receiver.evaluate(() => window.fxTransfer('', text => { window.received = text; }));
+        await sender.click('#fx-transfer button:text-is("Send: get a code")');
+        const code = await sender.locator('#fx-transfer .code').textContent({ timeout: 30000 });
+        await receiver.fill('#fx-transfer input', code);
+        await receiver.click('#fx-transfer button:text-is("Receive")');
+        await receiver.waitForFunction(() => window.received, null, { timeout: 45000 });
+        return (await receiver.evaluate(() => window.received)) === sample ? 'OK' : 'the data changed';
+    } catch (e) {
+        const said = await Promise.all(pages.map(p => p.locator('#fx-transfer .status').textContent({ timeout: 2000 }).catch(() => '')));
+        return said.join(' / ');
+    } finally {
+        for (const p of pages) await p.close();
+    }
 }
+const direct = await transfer('all');
+console.log('TRANSFER DIRECT: ' + direct);
+if (direct !== 'OK') problems.push('Direct transfer failed: ' + direct);
+// The relay is what different networks may need; it is reported, not required.
+console.log('TRANSFER RELAY ONLY: ' + await transfer('relay'));
 await browser.close();
 
 if (problems.length) {

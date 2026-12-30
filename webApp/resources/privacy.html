@@ -14,7 +14,7 @@
 <h2>Where your data is kept</h2>
 <p>Your journal is stored in your own browser. The app has no server or database of its own, and its authors do not receive your data. It has no analytics or advertising.</p>
 <h2>Direct transfer</h2>
-<p>If you use Direct transfer, your data goes encrypted from one browser to the other and is not stored in between. To connect them, the app asks a public STUN server run by Google for the device's network address; that server receives your IP address, not your data. The codes you exchange contain network addresses, so share them only with your own devices.</p>
+<p>If you use Direct transfer, your data goes encrypted from one device to the other and is not stored online. A free public PeerJS server introduces the two devices; the introduction is encrypted with your code. To find a way between networks, the app uses a STUN server run by Google and, when there is no direct way, a PeerJS relay that passes the encrypted data on. These services see your IP address but cannot read your data. Share the code only with yourself.</p>
 <h2>Deleting your data</h2>
 <p>Clear the site data in your browser to delete everything the app has stored. Exported CSV files stay in your Downloads folder until you delete them.</p>
 <h2>How to clear this site's data</h2>
