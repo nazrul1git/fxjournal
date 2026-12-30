@@ -97,8 +97,14 @@
             peer = made;
             return new Promise((resolve, reject) => {
                 const limit = setTimeout(() => reject(new Error('Could not reach the connection service. Check your internet and try again.')), 15000);
-                made.on('open', () => { clearTimeout(limit); resolve(made); });
+                made.on('open', () => { made.wasOpen = true; clearTimeout(limit); resolve(made); });
+                // A phone drops the line when the page goes to the background; it is taken up again.
+                made.on('disconnected', () => setTimeout(() => {
+                    if (!made.destroyed && made.disconnected) made.reconnect();
+                }, 1000));
                 made.on('error', error => {
+                    // Lines lost this way come back by themselves.
+                    if (made.disconnected && !made.destroyed && ['network', 'socket-error', 'socket-closed', 'server-error'].includes(error.type) && made.wasOpen) return;
                     clearTimeout(limit);
                     const message = new Error(error.type === 'peer-unavailable'
                         ? 'No device is waiting with this code. Check it and keep the other page open.'
