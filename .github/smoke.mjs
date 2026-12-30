@@ -108,6 +108,9 @@ await shower.click('#fx-transfer button:text-is("Send: get a code")');
 const link = await shower.locator('#fx-transfer img').getAttribute('data-link', { timeout: 30000 });
 await shower.screenshot({ path: 'qr.png' });
 const scanner = await context.newPage();
+// As on a phone where the app is already open: only the part after "#" changes.
+await scanner.goto('http://localhost:8080/');
+await scanner.waitForSelector('canvas', { timeout: 60000 });
 const began = Date.now();
 await scanner.goto(link);
 try {

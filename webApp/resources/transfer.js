@@ -67,8 +67,17 @@
         '#fx-transfer .status{font-weight:700;min-height:1.5em}';
 
     // A scanned QR code opens the app with the transfer code after "#", which never reaches a server.
-    let scanned = (location.hash.match(/^#receive=([A-Za-z0-9-]+)$/) || [])[1] || '';
-    if (scanned) history.replaceState(null, '', location.pathname + location.search);
+    // It is kept for this tab until used, so a reload while the app starts does not lose it.
+    const LINK = /^#receive=([A-Za-z0-9-]+)$/;
+    const KEPT = 'fx.scanned';
+    let scanned = (location.hash.match(LINK) || [])[1] || '';
+    try {
+        if (scanned) sessionStorage.setItem(KEPT, scanned);
+        else scanned = sessionStorage.getItem(KEPT) || '';
+    } catch (e) { /* storage is blocked; the address alone is used */ }
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    // A scan into a tab that already shows the app only changes the address, so the page starts again.
+    addEventListener('hashchange', () => { if (LINK.test(location.hash)) location.reload(); });
     window.fxScanned = () => scanned !== '';
 
     function qrImage(link) {
@@ -216,6 +225,7 @@
         if (scanned && !receiveButton.disabled) {
             input.value = scanned;
             scanned = '';
+            try { sessionStorage.removeItem(KEPT); } catch (e) {}
             receiveButton.click();
         }
     };
