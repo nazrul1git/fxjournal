@@ -102,15 +102,36 @@ async function transfer(policy) {
         for (const p of pages) await p.close();
     }
 }
-const direct = await transfer('all');
-console.log('TRANSFER DIRECT: ' + direct);
-if (direct !== 'OK') problems.push('Direct transfer failed: ' + direct);
-// The relay is what different networks may need; it is reported, not required.
-console.log('TRANSFER RELAY ONLY: ' + await transfer('relay'));
+// Temporary experiment: what does the introducing server pass on, and does its own library connect?
+const lab = await context.newPage();
+await lab.route('**/lab.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }));
+await lab.goto('http://localhost:8080/lab.html');
+await lab.addScriptTag({ path: 'node_modules/peerjs/dist/peerjs.min.js' });
+console.log('EXPERIMENT ' + await lab.evaluate(async () => {
+    const out = [];
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const open = id => new Promise(resolve => {
+        const s = new WebSocket('wss://0.peerjs.com/peerjs?key=peerjs&id=' + id + '&token=t' + id + '&version=1.5.4');
+        s.onmessage = e => { if (JSON.parse(e.data).type === 'OPEN') resolve(s); else out.push(id.slice(0, 1) + ' got ' + e.data.slice(0, 120)); };
+    });
+    const n = Math.random().toString(36).slice(2, 10);
+    const a = await open('a' + n), b = await open('b' + n);
+    await wait(1000);
+    const send = (type, payload) => b.send(JSON.stringify({ type, dst: 'a' + n, payload }));
+    send('OFFER', { iv: [1], data: [2] });
+    send('OFFER', { sdp: { type: 'offer', sdp: 'v=0' }, type: 'data', connectionId: 'dc_x', serialization: 'binary' });
+    send('CANDIDATE', { note: 'candidate' });
+    send('ANSWER', { note: 'answer' });
+    await wait(8000);
+    const one = new Peer(), two = new Peer();
+    const said = await new Promise(resolve => {
+        setTimeout(() => resolve('library: no connection in 30s'), 30000);
+        for (const p of [one, two]) p.on('error', e => resolve('library error: ' + e.type));
+        one.on('connection', c => c.on('data', d => resolve('library: ' + d)));
+        one.on('open', id => setTimeout(() => { const c = two.connect(id); c.on('open', () => c.send('connected')); }, 1500));
+    });
+    out.push(said);
+    return out.join(' | ');
+}));
 await browser.close();
-
-if (problems.length) {
-    console.log('PROBLEMS:\n' + [...new Set(problems)].join('\n'));
-    process.exit(1);
-}
-console.log('Smoke test passed: app drew, no policy violations.');
+process.exit(1);
