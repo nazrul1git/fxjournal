@@ -30,6 +30,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            # Only whether each one is there is printed, never its value.
+            if [ -n "$CLOUDFLARE_API_TOKEN" ]; then echo "TOKEN found"; else echo "TOKEN missing"; fi
+            echo "ACCOUNT ID ${#CLOUDFLARE_ACCOUNT_ID} characters"
             echo "::error::Cloudflare secrets are not set."; exit 1
           fi
           (cd relay && npx --yes wrangler@4 deploy) 2>&1 | tee /tmp/relay.log
