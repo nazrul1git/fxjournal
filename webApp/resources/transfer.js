@@ -176,10 +176,20 @@
         }
 
         element('p', { textContent: 'Copy your journal to another device on any network. It is encrypted with the code, so share the code only with yourself.' }, body);
-        const sendButton = element('button', { textContent: 'Send: get a code' }, body);
+        const sendButton = element('button', { textContent: 'Send: Get a Code with QR' }, body);
         element('p', { textContent: 'Or receive: type the code from the other device.' }, body);
-        const input = element('input', { placeholder: 'XXXX-XXXX-XXXX-XXXX', maxLength: 24, autocomplete: 'off', spellcheck: false }, body);
+        const input = element('input', { placeholder: 'XXXX-XXXX-XXXX-XXXX', maxLength: 32, autocomplete: 'off', spellcheck: false }, body);
         input.setAttribute('aria-label', 'Code');
+        // The dashes appear by themselves; the cursor stays after the same letter.
+        input.addEventListener('input', () => {
+            const letters = value => value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const before = letters(input.value.slice(0, input.selectionStart)).length;
+            const value = (letters(input.value).slice(0, LENGTH).match(/.{1,4}/g) || []).join('-');
+            if (value === input.value) return;
+            input.value = value;
+            const at = before && before + Math.floor((before - 1) / 4);
+            input.setSelectionRange(at, at);
+        });
         const receiveButton = element('button', { textContent: 'Receive' }, body);
 
         sendButton.onclick = () => {

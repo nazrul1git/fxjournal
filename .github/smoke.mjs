@@ -82,10 +82,11 @@ const sender = await open();
 const receiver = await open();
 try {
     await sender.evaluate(text => window.fxTransfer(text, () => {}), sample);
-    await sender.click('#fx-transfer button:text-is("Send: get a code")');
+    await sender.click('#fx-transfer button:text-is("Send: Get a Code with QR")');
     const code = await sender.locator('#fx-transfer .code').textContent({ timeout: 30000 });
     await receiver.evaluate(() => window.fxTransfer('', text => { window.received = text; }));
-    await receiver.fill('#fx-transfer input', code);
+    await receiver.locator('#fx-transfer input').pressSequentially(code.replace(/-/g, '').toLowerCase());
+    if (await receiver.inputValue('#fx-transfer input') !== code) throw new Error('the dashes are wrong');
     await receiver.click('#fx-transfer button:text-is("Receive")');
     await receiver.waitForFunction(() => window.received, null, { timeout: 30000 });
     if (await receiver.evaluate(() => window.received) !== sample) throw new Error('the data changed');
@@ -103,7 +104,7 @@ const shower = await open();
 const scanner = await open();
 try {
     await shower.evaluate(() => window.fxTransfer(JSON.stringify({ test: 1 }), () => {}));
-    await shower.click('#fx-transfer button:text-is("Send: get a code")');
+    await shower.click('#fx-transfer button:text-is("Send: Get a Code with QR")');
     const link = await shower.locator('#fx-transfer img').getAttribute('data-link', { timeout: 30000 });
     await shower.screenshot({ path: 'qr.png' });
     await scanner.waitForSelector('canvas', { timeout: 60000 });
