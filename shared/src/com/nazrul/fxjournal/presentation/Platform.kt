@@ -12,4 +12,7 @@ interface Platform {
 
     /** [accept] is a file type filter such as ".csv". */
     fun pickTextFile(accept: String, onText: (String) -> Unit)
+
+    /** Opens the screen that passes a backup straight to another browser. An empty [backup] can only receive. */
+    fun directTransfer(backup: String, onReceived: (String) -> Unit)
 }

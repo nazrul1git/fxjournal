@@ -38,6 +38,8 @@ fun BackupTab(data: AppData, viewModel: BackupViewModel) {
         Button(onClick = { viewModel.downloadBackup() }) { Text(stringResource(Res.string.download_backup)) }
         OutlinedButton(onClick = { viewModel.restoreFromFile() }) { Text(stringResource(Res.string.restore_file)) }
     }
+    OutlinedButton(onClick = { viewModel.directTransfer() }) { Text(stringResource(Res.string.direct_transfer)) }
+    Text(stringResource(Res.string.direct_transfer_hint), style = MaterialTheme.typography.bodySmall)
 
     HorizontalDivider()
     DataSection(data, viewModel)

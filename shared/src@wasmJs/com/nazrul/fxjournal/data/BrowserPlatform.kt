@@ -53,9 +53,13 @@ private fun chooseFile(accept: String, onText: (String) -> Unit): Unit = js(
 }""",
 )
 
+private fun transfer(backup: String, onReceived: (String) -> Unit): Unit =
+    js("{ window.fxTransfer(backup, text => onReceived(text)); }")
+
 class BrowserPlatform : Platform {
     override fun gmtOffsetMinutes(): Int = deviceOffset()
     override fun onHidden(action: () -> Unit) = listenHidden(action)
     override fun saveTextFile(name: String, text: String) = download(name, text)
     override fun pickTextFile(accept: String, onText: (String) -> Unit) = chooseFile(accept, onText)
+    override fun directTransfer(backup: String, onReceived: (String) -> Unit) = transfer(backup, onReceived)
 }

@@ -164,6 +164,12 @@ class BackupViewModel(
         attempt { preview(decodeBackup(text)) }
     }
 
+    /** What arrives is checked and previewed like a restored file. An empty journal is never sent. */
+    fun directTransfer() {
+        val backup = if (repository.data.value.isEmpty) "" else manager.exportFile()
+        platform.directTransfer(backup) { text -> attempt { preview(decodeBackup(text)) } }
+    }
+
     /** A snapshot is saved before the import changes anything. */
     fun import(result: ImportResult, onDone: () -> Unit) = attempt {
         manager.snapshot()
