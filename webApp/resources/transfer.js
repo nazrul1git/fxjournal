@@ -104,7 +104,7 @@
                 }, 1000));
                 made.on('error', error => {
                     // Lines lost this way come back by themselves.
-                    if (made.disconnected && !made.destroyed && ['network', 'socket-error', 'socket-closed', 'server-error'].includes(error.type) && made.wasOpen) return;
+                    if (made.wasOpen && ['network', 'disconnected', 'socket-error', 'socket-closed', 'server-error'].includes(error.type)) return;
                     clearTimeout(limit);
                     const message = new Error(error.type === 'peer-unavailable'
                         ? 'No device is waiting with this code. Check it and keep the other page open.'
