@@ -27,7 +27,7 @@ jobs:
       - name: Prepare offline files
         run: |
           cd build/tasks/_webApp_buildWasmJsAppWasmJsRelease
-          for file in index.html sw.js update.js manifest.webmanifest privacy.html how-to-use.html recover.js loader.js transfer.js icon-192.png icon-512.png; do
+          for file in index.html sw.js update.js manifest.webmanifest privacy.html how-to-use.html recover.js loader.js transfer.js peerjs.min.js peerjs.LICENSE.txt icon-192.png icon-512.png; do
             test -f "$file" || { echo "missing $file"; exit 1; }
           done
           sed -i "s/__BUILD__/$GITHUB_SHA/" sw.js
@@ -37,7 +37,7 @@ jobs:
 
       - name: Smoke test in a browser (fails on any Content-Security-Policy violation)
         run: |
-          mkdir /tmp/smoke && cd /tmp/smoke && npm init -y >/dev/null && npm i playwright peerjs@1 >/dev/null
+          mkdir /tmp/smoke && cd /tmp/smoke && npm init -y >/dev/null && npm i playwright >/dev/null
           npx playwright install --with-deps chromium >/dev/null
           cp "$GITHUB_WORKSPACE/.github/smoke.mjs" .
           (cd "$GITHUB_WORKSPACE/build/tasks/_webApp_buildWasmJsAppWasmJsRelease" && python3 -m http.server 8080 >/dev/null 2>&1 &)

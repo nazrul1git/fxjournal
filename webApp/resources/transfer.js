@@ -2,10 +2,8 @@
 // A free public PeerJS server only introduces the two browsers to each other; the introduction is
 // encrypted with a key made from the code. The data goes from browser to browser and is not stored.
 (function () {
-    const BROKER = 'wss://0.peerjs.com/peerjs?key=peerjs';
     const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // none that look alike
     const LENGTH = 16;
-    const CHUNK = 8000;
     const MAX_LENGTH = 50 * 1024 * 1024;
     // STUN finds the way between networks; the PeerJS TURN relay is used when there is no direct way.
     const SERVERS = [
@@ -37,58 +35,21 @@
         return { name, key };
     }
 
-    async function seal(key, description) {
+    async function pipe(bytes, stream) {
+        return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+    }
+
+    /** Compressed and encrypted, so only a device with the code can read it. */
+    async function seal(key, value) {
         const iv = crypto.getRandomValues(new Uint8Array(12));
-        const data = text.encode(JSON.stringify({ type: description.type, sdp: description.sdp }));
-        const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data));
-        return { iv: Array.from(iv), data: Array.from(sealed) };
+        const packed = await pipe(text.encode(value), new CompressionStream('gzip'));
+        const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, packed);
+        return { iv: iv.buffer, data };
     }
 
     async function open(key, box) {
-        const data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(box.iv) }, key, new Uint8Array(box.data));
-        return JSON.parse(new TextDecoder().decode(data));
-    }
-
-    /** A line to the introducing server under [name]. */
-    function broker(name, onMessage, onLost) {
-        return new Promise((resolve, reject) => {
-            const socket = new WebSocket(BROKER + '&id=' + name + '&token=' + random(12) + '&version=1.5.4');
-            let beat = null;
-            let ready = false;
-            const limit = setTimeout(() => socket.close(), 15000);
-            const line = {
-                send: (type, dst, payload) => socket.send(JSON.stringify({ type, dst, payload })),
-                close: () => { line.closed = true; clearInterval(beat); socket.close(); },
-                closed: false,
-            };
-            socket.onmessage = e => {
-                const message = JSON.parse(e.data);
-                if (message.type === 'OPEN') {
-                    ready = true;
-                    clearTimeout(limit);
-                    beat = setInterval(() => socket.send('{"type":"HEARTBEAT"}'), 5000);
-                    resolve(line);
-                } else {
-                    onMessage(message, line);
-                }
-            };
-            socket.onclose = () => {
-                clearInterval(beat);
-                if (!ready) reject(new Error('Could not reach the connection service. Check your internet and try again.'));
-                else if (!line.closed) onLost();
-            };
-        });
-    }
-
-    /** Waits until the browser has collected its addresses, so one message holds everything. */
-    function gathered(peer) {
-        return new Promise(resolve => {
-            if (peer.iceGatheringState === 'complete') return resolve();
-            peer.addEventListener('icegatheringstatechange', () => {
-                if (peer.iceGatheringState === 'complete') resolve();
-            });
-            setTimeout(resolve, 4000);
-        });
+        const packed = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(box.iv) }, key, box.data);
+        return new TextDecoder().decode(await pipe(new Uint8Array(packed), new DecompressionStream('gzip')));
     }
 
     function element(tag, props, parent) {
@@ -119,11 +80,9 @@
         const status = element('p', { className: 'status' }, box);
         status.setAttribute('role', 'status');
         let peer = null;
-        let line = null;
         const stop = () => {
-            if (line) line.close();
-            if (peer) peer.close();
-            line = peer = null;
+            if (peer) peer.destroy();
+            peer = null;
         };
         element('button', { textContent: 'Close', onclick: () => { stop(); root.remove(); } }, box);
         document.documentElement.appendChild(root);
@@ -131,13 +90,23 @@
         const say = message => { status.textContent = message; };
         const NO_WAY = 'Could not connect the two devices. Try again, use the same Wi-Fi, or use a backup file.';
 
-        function connect() {
-            const made = new RTCPeerConnection({ iceServers: SERVERS, iceTransportPolicy: window.fxTransferPolicy || 'all' });
-            made.addEventListener('connectionstatechange', () => {
-                if (made === peer && made.connectionState === 'failed') say(NO_WAY);
-            });
+        /** A connection to the introducing server, under [name] if one is given. */
+        function join(name, onError) {
+            const options = { config: { iceServers: SERVERS, iceTransportPolicy: window.fxTransferPolicy || 'all' } };
+            const made = name ? new Peer(name, options) : new Peer('fxr' + random(24), options);
             peer = made;
-            return made;
+            return new Promise((resolve, reject) => {
+                const limit = setTimeout(() => reject(new Error('Could not reach the connection service. Check your internet and try again.')), 15000);
+                made.on('open', () => { clearTimeout(limit); resolve(made); });
+                made.on('error', error => {
+                    clearTimeout(limit);
+                    const message = new Error(error.type === 'peer-unavailable'
+                        ? 'No device is waiting with this code. Check it and keep the other page open.'
+                        : NO_WAY);
+                    reject(message);
+                    if (onError) onError(message);
+                });
+            });
         }
 
         /** Shows a code and waits for the other device to use it. */
@@ -145,39 +114,17 @@
             const code = random(LENGTH);
             say('Making your code…');
             const { name, key } = await derive(code);
-            let used = false;
-            line = await broker(name, async message => {
-                if (message.type !== 'OFFER' || used) return;
-                let offer;
-                try {
-                    offer = await open(key, message.payload);
-                } catch (e) {
-                    return; // not made with this code
-                }
-                used = true;
+            const made = await join(name, error => say(error.message));
+            made.on('connection', connection => {
                 say('Connecting…');
-                connect().ondatachannel = e => {
-                    const channel = e.channel;
-                    channel.onopen = async () => {
-                        say('Connected. Sending…');
-                        channel.send(JSON.stringify({ length: backupText.length }));
-                        for (let at = 0; at < backupText.length; at += CHUNK) {
-                            while (channel.bufferedAmount > 1000000) await new Promise(r => setTimeout(r, 50));
-                            channel.send(backupText.slice(at, at + CHUNK));
-                        }
-                    };
-                    channel.onmessage = reply => {
-                        if (reply.data === 'received') {
-                            say('Sent. Check the other device to finish.');
-                            line.close();
-                        }
-                    };
-                };
-                await peer.setRemoteDescription(offer);
-                await peer.setLocalDescription(await peer.createAnswer());
-                await gathered(peer);
-                line.send('ANSWER', message.src, await seal(key, peer.localDescription));
-            }, () => say('The connection was lost. Close and try again.'));
+                connection.on('data', reply => {
+                    if (reply === 'received') say('Sent. Check the other device to finish.');
+                });
+                connection.on('open', async () => {
+                    say('Sending…');
+                    connection.send(await seal(key, backupText));
+                });
+            });
             body.textContent = '';
             element('p', { textContent: 'Type this code on the other device, and keep this page open.' }, body);
             element('div', { className: 'code', textContent: shown(code) }, body);
@@ -194,45 +141,20 @@
             say('Connecting…');
             const { name, key } = await derive(code);
             stop();
-            const made = connect();
-            const channel = made.createDataChannel('fx');
-            const arrived = new Promise((resolve, reject) => {
-                let length = null;
-                let got = 0;
-                const parts = [];
-                const limit = setTimeout(() => reject(new Error('No answer. Check the code and keep the other page open.')), 30000);
-                channel.onmessage = message => {
-                    if (length === null) {
-                        clearTimeout(limit);
-                        length = JSON.parse(message.data).length;
-                        if (!(length > 0 && length <= MAX_LENGTH)) reject(new Error('The data is too large.'));
-                        return;
-                    }
-                    parts.push(message.data);
-                    got += message.data.length;
-                    say('Receiving… ' + Math.floor(got * 100 / length) + '%');
-                    if (got >= length) resolve(parts.join(''));
-                };
-                made.addEventListener('connectionstatechange', () => {
-                    if (made.connectionState === 'failed') reject(new Error(NO_WAY));
-                });
-                broker('fxr' + random(24), async answer => {
-                    if (answer.type === 'ANSWER') await made.setRemoteDescription(await open(key, answer.payload));
-                    if (answer.type === 'EXPIRE') reject(new Error('No device is waiting with this code.'));
-                }, () => {}).then(async opened => {
-                    line = opened;
-                    await made.setLocalDescription(await made.createOffer());
-                    await gathered(made);
-                    opened.send('OFFER', name, await seal(key, made.localDescription));
-                }).catch(reject);
-            });
-            const data = await arrived;
+            let fail;
+            const failed = new Promise((_, reject) => { fail = reject; });
+            const made = await join(null, error => fail(error));
+            const connection = made.connect(name, { reliable: true });
+            const arrived = new Promise(resolve => connection.on('data', resolve));
+            const limit = setTimeout(() => fail(new Error(NO_WAY)), 45000);
+            const box = await Promise.race([arrived, failed]);
+            clearTimeout(limit);
+            const data = await open(key, box);
+            if (data.length > MAX_LENGTH) throw new Error('The data is too large.');
             if (!root.isConnected) return; // closed while waiting
-            channel.send('received');
+            connection.send('received');
             root.remove();
-            const done = peer;
-            line.close();
-            setTimeout(() => done.close(), 1000);
+            setTimeout(() => made.destroy(), 1500);
             onReceived(data);
         }
 
@@ -261,7 +183,7 @@
             });
         };
 
-        if (!window.RTCPeerConnection || !window.crypto || !crypto.subtle) {
+        if (!window.RTCPeerConnection || !window.Peer || !window.crypto || !crypto.subtle || !window.CompressionStream) {
             sendButton.disabled = receiveButton.disabled = true;
             say('This browser does not support direct transfer. Use a backup file.');
         } else if (!backupText) {
