@@ -22,10 +22,10 @@
     const shown = code => code.match(/.{4}/g).join('-');
 
     /** The code gives both the name to call and the key; neither reveals the code. */
-    async function derive(code) {
+    async function derive(code, purpose = 'fxjournal-transfer-4') {
         const base = await crypto.subtle.importKey('raw', text.encode(code), 'PBKDF2', false, ['deriveBits']);
         const bits = new Uint8Array(await crypto.subtle.deriveBits(
-            { name: 'PBKDF2', hash: 'SHA-256', salt: text.encode('fxjournal-transfer-4'), iterations: 1000 } /* the code is long and random, so no slow stretching is needed */, base, 512));
+            { name: 'PBKDF2', hash: 'SHA-256', salt: text.encode(purpose), iterations: 1000 } /* the code is long and random, so no slow stretching is needed */, base, 512));
         const name = Array.from(bits.slice(0, 32), b => b.toString(16).padStart(2, '0')).join('');
         const key = await crypto.subtle.importKey('raw', bits.slice(32, 64), 'AES-GCM', false, ['encrypt', 'decrypt']);
         return { name, key };
@@ -99,14 +99,31 @@
         return image;
     }
 
-    window.fxTransfer = function (backupText, onReceived) {
-        if (document.getElementById('fx-transfer')) return;
+    /** A full screen over the app. Typing and taps here stay away from the app underneath. */
+    function overlay() {
         const root = element('div', { id: 'fx-transfer' });
-        // Keeps typing and taps here away from the app underneath.
         for (const type of ['keydown', 'keyup', 'keypress', 'paste', 'copy', 'pointerdown', 'pointerup']) {
             root.addEventListener(type, e => e.stopPropagation());
         }
         element('style', { textContent: STYLE }, root);
+        return root;
+    }
+
+    // Shared with sync.js.
+    window.fxKit = {
+        derive, seal, open, random, shown, element, overlay, qr: qrImage,
+        async call(path, options) {
+            try {
+                return await fetch(RELAY + path, Object.assign({ cache: 'no-store' }, options));
+            } catch (e) {
+                throw new Error('No connection to the sync service.');
+            }
+        },
+    };
+
+    window.fxTransfer = function (backupText, onReceived) {
+        if (document.getElementById('fx-transfer')) return;
+        const root = overlay();
         const box = element('div', { className: 'box' }, root);
         element('h2', { textContent: 'Transfer to another device' }, box);
         const body = element('div', {}, box);
@@ -150,7 +167,8 @@
             }
             if (!root.isConnected) return; // closed while waiting
             root.remove();
-            onReceived(data);
+            if (window.fxSync) window.fxSync.received(data, onReceived);
+            else onReceived(data);
             // Used once. If this fails, it still expires by itself.
             request(name, { method: 'DELETE' }).catch(() => {});
         }

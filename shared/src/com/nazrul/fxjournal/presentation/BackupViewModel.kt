@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.nazrul.fxjournal.domain.backup.BackupManager
 import com.nazrul.fxjournal.domain.backup.BackupState
 import com.nazrul.fxjournal.domain.backup.decodeBackup
+import com.nazrul.fxjournal.domain.backup.encodeData
 import com.nazrul.fxjournal.domain.backup.Preferences
 import com.nazrul.fxjournal.domain.calc.CleanupSchedule
 import com.nazrul.fxjournal.domain.calc.DateFormat
@@ -164,6 +165,14 @@ class BackupViewModel(
     fun restoreFromFile() = platform.pickTextFile(".json,application/json") { text ->
         attempt { preview(decodeBackup(text)) }
     }
+
+    /** Called once the stored data is loaded, so an empty start is never synced. */
+    fun bindSync() = platform.bindSync(
+        read = { encodeData(repository.data.value) },
+        apply = { expected, next, keepSnapshot -> attempt { manager.apply(expected, next, keepSnapshot) } },
+    )
+
+    fun openSync() = platform.openSync()
 
     /** What arrives is checked and previewed like a restored file. An empty journal is never sent. */
     fun directTransfer() {

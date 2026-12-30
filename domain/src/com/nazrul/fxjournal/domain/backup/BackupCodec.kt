@@ -40,6 +40,11 @@ fun encodeBackup(data: AppData, createdAt: Long, deviceName: String): String = j
     Backup(SCHEMA_VERSION, createdAt, deviceName, data.recordCounts(), checksumOf(data), data.sorted()),
 )
 
+/** The data alone, as exchanged with the sync screen. */
+fun encodeData(data: AppData): String = json.encodeToString(data)
+
+fun decodeData(text: String): AppData = json.decodeFromString(text)
+
 /** Verifies the checksum before anything is read. Older schema versions are migrated here. */
 fun decodeBackup(text: String): Backup = try {
     val root = json.parseToJsonElement(text).jsonObject

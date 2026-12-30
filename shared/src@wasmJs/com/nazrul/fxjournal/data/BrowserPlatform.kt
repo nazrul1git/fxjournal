@@ -56,9 +56,17 @@ private fun chooseFile(accept: String, onText: (String) -> Unit): Unit = js(
 private fun transfer(backup: String, onReceived: (String) -> Unit): Unit =
     js("{ window.fxTransfer(backup, text => onReceived(text)); }")
 
+private fun bind(read: () -> String, apply: (String, String, Boolean) -> Unit): Unit = js(
+    "{ window.fxSync.bind(() => read(), (expected, next, keep) => apply(expected, next, keep)); }",
+)
+
+private fun showSync(): Unit = js("{ window.fxSync.open(); }")
+
 private fun scannedLink(): Boolean = js("{ return window.fxScanned ? window.fxScanned() : false; }")
 
 class BrowserPlatform : Platform {
+    override fun bindSync(read: () -> String, apply: (String, String, Boolean) -> Unit) = bind(read, apply)
+    override fun openSync() = showSync()
     override fun openedFromTransferLink(): Boolean = scannedLink()
     override fun gmtOffsetMinutes(): Int = deviceOffset()
     override fun onHidden(action: () -> Unit) = listenHidden(action)

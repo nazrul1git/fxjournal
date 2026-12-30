@@ -239,8 +239,10 @@
     <string name="full_backup_hint">Everything in one file: accounts, records and lists. Keep it somewhere safe.</string>
     <string name="download_backup">Download backup</string>
     <string name="restore_file">Restore from file</string>
+    <string name="sync_devices">Sync devices</string>
+    <string name="sync_devices_hint">Link devices so they stay the same, see the linked devices and remove them.</string>
     <string name="direct_transfer">Transfer with QR or code</string>
-    <string name="direct_transfer_hint">Send everything to another device on any network. It replaces the data there, after a preview.</string>
+    <string name="direct_transfer_hint">Copy everything to another device once, on any network. There you choose Merge or Replace.</string>
     <string name="csv_files">CSV import and export</string>
     <string name="pairs_hint">Tap a pair to add or view its analysis and daily plan.</string>
     <string name="cleanup_every">Every how many months (1 to 12)</string>

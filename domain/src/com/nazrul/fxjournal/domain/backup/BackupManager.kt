@@ -81,6 +81,15 @@ class BackupManager(
         }
     }
 
+    /** Takes merged data, unless it changed here since [expected] was read. */
+    suspend fun apply(expected: String, next: String, keepSnapshot: Boolean) {
+        mutex.withLock {
+            if (encodeData(repository.data.value) != expected.let { encodeData(decodeData(it)) }) return
+            if (keepSnapshot) snapshot()
+            repository.replaceAll(decodeData(next))
+        }
+    }
+
     /** A snapshot of everything is saved before the older records go. */
     suspend fun cleanBefore(cutoff: LocalDate) {
         mutex.withLock {

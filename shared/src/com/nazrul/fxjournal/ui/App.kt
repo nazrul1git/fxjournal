@@ -76,6 +76,8 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
     state.status.actionError?.let { MessageDialog(errorText(it), viewModel::clearError) }
 
     BackupDialogs(backup)
+    val loaded = !state.status.loading && !state.status.loadFailed
+    LaunchedEffect(loaded) { if (loaded) backup.bindSync() }
     if (!state.status.loading && !state.status.loadFailed) CleanupDialog(state.data, backup)
 
     fun open(section: Section) {

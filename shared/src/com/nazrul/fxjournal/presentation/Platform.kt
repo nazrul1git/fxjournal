@@ -14,6 +14,11 @@ interface Platform {
     fun pickTextFile(accept: String, onText: (String) -> Unit)
 
     /** Opens the screen that passes a backup straight to another browser. An empty [backup] can only receive. */
+    /** Gives the sync screen a way to read and write the data. */
+    fun bindSync(read: () -> String, apply: (String, String, Boolean) -> Unit)
+
+    fun openSync()
+
     /** True when the app was opened from a transfer QR code. */
     fun openedFromTransferLink(): Boolean
 
