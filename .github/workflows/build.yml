@@ -43,8 +43,6 @@ jobs:
           (cd "$GITHUB_WORKSPACE/build/tasks/_webApp_buildWasmJsAppWasmJsRelease" && python3 -m http.server 8080 >/dev/null 2>&1 &)
           sleep 2
           cd "$GITHUB_WORKSPACE/build/tasks/_webApp_buildWasmJsAppWasmJsRelease" && cat import-map-loader.js; cd /tmp/smoke
-          echo "DIAG"; curl -si -m 30 -X OPTIONS -H 'Origin: http://localhost:8080' -H 'Access-Control-Request-Method: PUT' https://ntfy.sh/fxj-diag-test | head -20 || true
-          echo hello > d.bin; curl -si -m 30 -X PUT -H 'Origin: http://localhost:8080' --data-binary @d.bin 'https://ntfy.sh/fxj-diag-test-9f3a?filename=fxj.bin' | head -30 || true
           node smoke.mjs
 
       - name: Deploy to Cloudflare (skipped until both secrets are set)

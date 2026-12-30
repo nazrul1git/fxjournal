@@ -69,37 +69,29 @@ privacy.on('console', m => { if (/Content Security Policy/i.test(m.text())) prob
 await privacy.goto('http://localhost:8080/privacy.html');
 await privacy.goto('http://localhost:8080/how-to-use.html');
 if (!(await privacy.textContent('body')).includes('How to use FX Journal')) problems.push('privacy page did not render');
-// Transfer with a code, through the real service: the text must arrive unchanged.
+// Direct transfer between two pages: the text must arrive unchanged.
 const sample = JSON.stringify({ note: 'বাংলা '.repeat(20000) });
 const sender = await context.newPage();
 const receiver = await context.newPage();
-for (const p of [sender, receiver]) {
-    p.on('console', m => { if (/Content Security Policy/i.test(m.text())) problems.push('transfer: ' + m.text()); });
-    p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE ' + m.text()); });
-    p.on('requestfailed', r => console.log('REQFAILED ' + r.method() + ' ' + r.url().slice(0, 40) + ' ' + r.failure()?.errorText));
-    p.on('response', r => { if (r.url().includes('ntfy')) console.log('NTFY ' + r.request().method() + ' ' + r.status() + ' ' + JSON.stringify(r.headers())); });
-    await p.goto('http://localhost:8080/');
+await sender.goto('http://localhost:8080/');
+await receiver.goto('http://localhost:8080/');
+try {
+    await sender.evaluate(text => window.fxTransfer(text, () => {}), sample);
+    await receiver.evaluate(() => window.fxTransfer('', text => { window.received = text; }));
+    await sender.click('#fx-transfer >> text=Send from this browser');
+    const offer = await sender.locator('#fx-transfer textarea[readonly]').inputValue({ timeout: 20000 });
+    await receiver.click('#fx-transfer >> text=Receive on this browser');
+    await receiver.fill('#fx-transfer textarea', offer);
+    await receiver.click('#fx-transfer >> text=Make reply code');
+    const answer = await receiver.locator('#fx-transfer textarea[readonly]').inputValue({ timeout: 20000 });
+    await sender.fill('#fx-transfer textarea:not([readonly])', answer);
+    await sender.click('#fx-transfer >> text=Connect');
+    await receiver.waitForFunction(() => window.received, null, { timeout: 30000 });
+    if (await receiver.evaluate(() => window.received) !== sample) problems.push('Direct transfer changed the data.');
+    console.log('Direct transfer code length: ' + offer.length);
+} catch (e) {
+    problems.push('Direct transfer failed: ' + e.message);
 }
-await sender.evaluate(text => window.fxTransfer(text, () => {}), sample);
-await receiver.evaluate(() => window.fxTransfer('', text => { window.received = text; }));
-await sender.click('#fx-transfer >> text=Send: get a code');
-await sender.waitForFunction(() => document.querySelector('#fx-transfer .code') || !/…$/.test(document.querySelector('#fx-transfer .status').textContent), null, { timeout: 60000 });
-let failure = null;
-if (await sender.locator('#fx-transfer .code').count()) {
-    await receiver.fill('#fx-transfer input', await sender.textContent('#fx-transfer .code'));
-    await receiver.click('#fx-transfer button:text-is("Receive")');
-    try {
-        await receiver.waitForFunction(() => window.received, null, { timeout: 60000 });
-        if (await receiver.evaluate(() => window.received) !== sample) failure = 'the data changed';
-    } catch {
-        failure = await receiver.textContent('#fx-transfer .status');
-    }
-} else {
-    failure = await sender.textContent('#fx-transfer .status');
-}
-// A busy service (shared CI addresses) must not stop a release; anything else must.
-if (failure && !failure.includes('busy')) problems.push('Code transfer failed: ' + failure);
-console.log('CODE TRANSFER: ' + (failure || 'OK'));
 await browser.close();
 
 if (problems.length) {
