@@ -44,6 +44,16 @@ class BackupTest {
         assertEquals("A9", phone.repository.data.value.accounts.single().name)
     }
 
+    @Test fun deletesAllButTheLatestSnapshot() = runTest {
+        val phone = device("phone")
+        repeat(3) {
+            phone.repository.saveAccount(usd.copy(name = "A$it"))
+            phone.manager.run()
+        }
+        phone.manager.deleteOlderSnapshots()
+        assertEquals("A2", phone.manager.status.value.snapshots.single().data.accounts.single().name)
+    }
+
     @Test fun resetSavesASnapshotFirst() = runTest {
         val phone = device("phone")
         phone.repository.saveAccount(usd)

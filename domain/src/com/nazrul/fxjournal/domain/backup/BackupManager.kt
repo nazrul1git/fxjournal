@@ -58,6 +58,16 @@ class BackupManager(
         refreshSnapshots()
     }
 
+    /** Keeps only the newest snapshot. */
+    suspend fun deleteOlderSnapshots() = mutex.withLock {
+        refreshSnapshots()
+        val older = status.value.snapshots.drop(1)
+        if (older.isNotEmpty()) {
+            store.write(older.map { WriteOp(Stores.SNAPSHOTS, it.createdAt.toString(), null) })
+            refreshSnapshots()
+        }
+    }
+
     /** The whole app data as one backup file. */
     fun exportFile(): String = encodeBackup(repository.data.value, now(), deviceName)
 

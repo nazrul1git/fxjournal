@@ -149,6 +149,8 @@ class BackupViewModel(
         viewModelScope.launch { manager.run() }
     }
 
+    fun deleteOlderSnapshots() = attempt { manager.deleteOlderSnapshots() }
+
     fun reset(group: DataGroup) = attempt { manager.reset(group) }
 
     fun export(group: DataGroup, fileName: String) = platform.saveTextFile(fileName, exportCsv(group, repository.data.value))

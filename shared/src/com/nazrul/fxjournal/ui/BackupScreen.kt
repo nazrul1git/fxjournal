@@ -48,6 +48,14 @@ fun BackupTab(data: AppData, viewModel: BackupViewModel) {
     Text(stringResource(Res.string.snapshots_hint))
     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     if (state.snapshots.isEmpty()) Text(stringResource(Res.string.no_backups))
+    if (state.snapshots.size > 1) {
+        var deleting by remember { mutableStateOf(false) }
+        val confirm = stringResource(Res.string.delete_older_confirm)
+        OutlinedButton(onClick = { deleting = true }) {
+            Text(stringResource(Res.string.delete_older), color = MaterialTheme.colorScheme.error)
+        }
+        if (deleting) ConfirmDialog(confirm, { deleting = false }) { viewModel.deleteOlderSnapshots() }
+    }
     state.snapshots.forEach { snapshot ->
         RecordCard(onClick = { viewModel.preview(snapshot) }) {
             Text(dateTimeText(snapshot.createdAt))

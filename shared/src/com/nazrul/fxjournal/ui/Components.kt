@@ -131,15 +131,18 @@ fun FormDialog(
                 if (error != null) Text(errorText(error), color = MaterialTheme.colorScheme.error)
             }
         },
-        confirmButton = { Button(onClick = onSave) { Text(stringResource(Res.string.save)) } },
-        dismissButton = {
-            Row {
+        // One full-width row, so Delete sits on the left, away from Cancel and Save.
+        confirmButton = {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (onDelete != null) {
                     TextButton(onClick = onDelete) {
                         Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
                     }
                 }
+                Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
+                Spacer(Modifier.width(8.dp))
+                Button(onClick = onSave) { Text(stringResource(Res.string.save)) }
             }
         },
     )

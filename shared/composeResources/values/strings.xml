@@ -196,6 +196,8 @@
     <string name="records">records</string>
     <string name="no_backups">No backups yet.</string>
     <string name="snapshots">Snapshots on this device</string>
+    <string name="delete_older">Delete all except the latest</string>
+    <string name="delete_older_confirm">Delete the older snapshots and keep only the latest one? This cannot be undone.</string>
     <string name="snapshots_hint">The last 3, saved automatically. Tap one to restore it.</string>
     <string name="key_overlaps">Key Overlaps</string>
     <string name="how_to_use">How to use</string>
