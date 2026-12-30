@@ -55,7 +55,9 @@ jobs:
           for file in index.html sw.js update.js manifest.webmanifest privacy.html how-to-use.html recover.js loader.js transfer.js sync.js lock.js qrcode.js icon-192.png icon-512.png; do
             test -f "$file" || { echo "missing $file"; exit 1; }
           done
-          sed -i "s/__BUILD__/$GITHUB_SHA/" sw.js
+          # The relay address is filled in at build time, so it is part of the version too.
+          built=$(cat index.html transfer.js | sha256sum | cut -c1-12)
+          sed -i "s/__BUILD__/$GITHUB_SHA-$built/" sw.js
           find . -type f ! -name sw.js ! -name precache.json ! -name '*.map' | sed 's|^\./||' |
             jq -R . | jq -s '["./"] + .' > precache.json
           cat precache.json
