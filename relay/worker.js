@@ -5,17 +5,16 @@ import { DurableObject } from 'cloudflare:workers';
 const KEEP_MS = 15 * 60 * 1000;
 const MAX_BYTES = 1900000; // one stored value may hold 2 MB
 
-/** The app's own addresses: GitHub Pages, its copy on this Cloudflare account, and the release test. */
-function allowed(origin, host) {
-    const account = host.slice(host.indexOf('.'));
-    return origin === 'https://nazrul404.github.io' || origin === 'https://fxjournal' + account || origin === 'http://localhost:8080';
+/** The app's own address on GitHub Pages, and the release test. */
+function allowed(origin) {
+    return origin === 'https://nazrul404.github.io' || origin === 'http://localhost:8080';
 }
 
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
         const origin = request.headers.get('Origin') || '';
-        if (!allowed(origin, url.host)) return new Response('Not allowed', { status: 403 });
+        if (!allowed(origin)) return new Response('Not allowed', { status: 403 });
         const cors = {
             'Access-Control-Allow-Origin': origin,
             'Access-Control-Allow-Methods': 'GET, PUT, DELETE',

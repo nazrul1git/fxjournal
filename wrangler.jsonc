@@ -1,6 +1,0 @@
-// Cloudflare hosting of the site that GitHub Actions builds. Only static files are served.
-{
-  "name": "fxjournal",
-  "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./build/tasks/_webApp_buildWasmJsAppWasmJsRelease" }
-}
