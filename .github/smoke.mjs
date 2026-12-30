@@ -75,6 +75,13 @@ async function transfer(policy) {
     const pages = [await context.newPage(), await context.newPage()];
     for (const p of pages) {
         p.on('console', m => { if (/Content Security Policy/i.test(m.text())) problems.push('transfer: ' + m.text()); });
+        p.on('websocket', ws => {
+            console.log('WS OPEN ' + ws.url().slice(0, 90));
+            for (const [kind, event] of [['SENT', 'framesent'], ['GOT', 'framereceived']]) {
+                ws.on(event, f => { const d = String(f.payload); if (!d.includes('HEARTBEAT')) console.log('WS ' + kind + ' ' + ws.url().split('id=')[1].slice(0, 8) + ' ' + d.slice(0, 160)); });
+            }
+            ws.on('close', () => console.log('WS CLOSED ' + ws.url().split('id=')[1].slice(0, 8)));
+        });
         await p.goto('http://localhost:8080/');
         await p.evaluate(value => { window.fxTransferPolicy = value; }, policy);
     }
