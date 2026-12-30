@@ -10,49 +10,142 @@
 <body>
 <p><a class="back" href="./">← Back to FX Journal</a></p>
 <h1>How to use FX Journal</h1>
-<p>FX Journal keeps your trades and chart analysis on your own device. It works offline once opened, and nothing is sent to a server.</p>
+<p>FX Journal keeps your trades and chart analysis on your own device. It works offline once opened, and your records are not sent to a server.</p>
 
-<h2>1. Start here</h2>
+<p><strong>Contents</strong></p>
 <ol>
-<li>Open <strong>Journal → Accounts</strong> and add your trading account (name, currency, starting balance).</li>
-<li>Check <strong>Settings → Lists</strong>: your pairs, timeframes and sessions. Edit them to match how you trade.</li>
-<li>Set <strong>Settings → Time &amp; Date</strong>: time zone (Auto follows your device), date and time format, and daylight saving mode.</li>
+<li><a href="#start">Start here</a></li>
+<li><a href="#accounts">Accounts</a></li>
+<li><a href="#trades">Trades</a></li>
+<li><a href="#orders">Limit orders</a></li>
+<li><a href="#cash">Cash flow</a></li>
+<li><a href="#dashboard">Dashboard</a></li>
+<li><a href="#analysis">Analysis</a></li>
+<li><a href="#calendar">Calendar</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#safe">Backup and restore</a></li>
+<li><a href="#csv">Import and export CSV</a></li>
+<li><a href="#cleanup">Monthly clean-up, Reset and defaults</a></li>
+<li><a href="#install">Install, offline and updates</a></li>
+<li><a href="#faq">Common questions</a></li>
 </ol>
 
-<h2>2. The tabs</h2>
+<h2 id="start">1. Start here</h2>
+<ol>
+<li>Open <strong>Journal → Accounts</strong> and tap <strong>Add account</strong>. You need an account before you can add trades, orders or cash flow.</li>
+<li>Open <strong>Settings → Lists</strong> and check your pairs, timeframes and sessions.</li>
+<li>Open <strong>Settings → Time &amp; Date</strong> and check the time zone, date format and time format.</li>
+<li>Add your first trade under <strong>Journal → Trades</strong>.</li>
+<li>Download a backup under <strong>Settings → Backup</strong>.</li>
+</ol>
+
+<h2 id="accounts">2. Accounts</h2>
 <ul>
-<li><strong>Dashboard:</strong> your balance and results, plus the market sessions and their key overlaps, with the ones running right now highlighted.</li>
-<li><strong>Journal:</strong> <em>Trades</em> for entries and exits, <em>Limit Orders</em> for pending orders, <em>Cash flow</em> for deposits and withdrawals, <em>Accounts</em> for your accounts.</li>
-<li><strong>Analysis:</strong> your chart analysis diary. Tap a pair to add or edit its analysis for the day, per timeframe.</li>
-<li><strong>Calendar:</strong> your results by day. Saturday and Sunday are marked off.</li>
-<li><strong>Settings:</strong> lists, backup, and time and date.</li>
+<li>Enter a <strong>Name</strong>, a <strong>Type</strong> (USD or Cent) and the <strong>Starting balance</strong>.</li>
+<li>For a <strong>Cent</strong> account, type all amounts in cents. Totals are shown in USD.</li>
+<li>You can have up to 10 accounts. An account that has trades, orders or cash flow cannot be deleted.</li>
+<li>On the Dashboard, Journal and Calendar you can show one account or <strong>All accounts</strong>.</li>
 </ul>
 
-<h2>3. Adding records</h2>
-<p>Use the <strong>Add</strong> button in each Journal tab. Tap an existing record to edit or delete it. A deleted limit order can be brought back with <strong>Undo</strong> right after.</p>
-
-<h2>4. Keep your data safe</h2>
+<h2 id="trades">3. Trades</h2>
+<p>Tap <strong>Add trade</strong> and fill in the form:</p>
 <ul>
-<li>Your data lives only in this browser on this device. Clearing the browser's site data deletes it.</li>
-<li>Go to <strong>Settings → Backup → Download backup</strong> often, and keep the file somewhere safe.</li>
-<li>To move to a new phone or browser, download a backup there and use <strong>Restore from file</strong> on the new one. You will see a preview before anything changes.</li>
-<li>The app also keeps recent local snapshots on this device. They are lost if the site data is cleared, so they do not replace a downloaded backup.</li>
+<li><strong>Direction:</strong> Buy or Sell.</li>
+<li><strong>P/L:</strong> a profit as a number (25), a loss with a minus sign (-10), 0 for breakeven. Leave it empty while the trade is open.</li>
+<li><strong>Date, Account, Pair, Timeframe, Session</strong> (Session is optional).</li>
+<li><strong>Entry, Stop loss, Take profit:</strong> the planned R:R is worked out from these three.</li>
+<li><strong>Lot size, Setup, Mistake / emotion, Notes, Screenshot link:</strong> extra details for your review.</li>
+</ul>
+<p>Use a dot for decimals (1.0850). To close an open trade, tap it, enter the P/L and tap <strong>Save</strong>. To delete it, tap it and choose <strong>Delete</strong>; this cannot be undone.</p>
+
+<h2 id="orders">4. Limit orders</h2>
+<ul>
+<li>Tap <strong>Add limit order</strong> and choose Buy Limit or Sell Limit.</li>
+<li>When the price reaches your order, tap <strong>Filled</strong>. It becomes an open trade dated today. Add the P/L later.</li>
+<li>Tap <strong>Cancelled</strong> or <strong>Expired</strong> to remove an order. <strong>Undo</strong> is available right after.</li>
 </ul>
 
-<h2>5. Import from your sheets</h2>
-<p>In <strong>Settings → Backup</strong>, export each Google Sheets tab as CSV and import it one group at a time. Add your accounts first. You get a preview and duplicate check before anything is added. <em>Export CSV</em> is for reading in a spreadsheet; it is not a backup.</p>
+<h2 id="cash">5. Cash flow</h2>
+<p>Record every <strong>Deposit</strong> and <strong>Withdrawal</strong> here, with date, account and amount. The amount must be more than zero. This keeps your balance correct without counting deposits as profit.</p>
 
-<h2>6. Monthly clean-up</h2>
-<p>By default the app clears old records on a schedule: your balance is carried into the starting balance, and a file is downloaded first. You can turn it off or change the day and the number of months in <strong>Settings → Backup</strong>.</p>
-
-<h2>7. Reset and defaults</h2>
+<h2 id="dashboard">6. Dashboard</h2>
 <ul>
-<li><strong>Reset</strong> (Settings → Backup) deletes the records of one group after you type RESET. A snapshot is saved first. Accounts, settings and lists stay.</li>
-<li><strong>Restore default settings</strong> (bottom of Settings) puts Lists and Time &amp; Date back to their defaults. Your records stay.</li>
+<li><strong>Overview:</strong> current balance, net P/L, win rate, profit factor, max drawdown, return, average win and loss, streaks, charts, and results by pair, session and mistake.</li>
+<li><strong>Reports:</strong> last 12 weeks, last 12 months and last 5 years. In the tables W is wins, L is losses and BE is breakeven.</li>
+<li><strong>Sessions:</strong> market session times and their <strong>Key Overlaps</strong> in your time zone. The ones running now are highlighted.</li>
+</ul>
+<p>Only closed trades (with a P/L) count in the results.</p>
+
+<h2 id="analysis">7. Analysis</h2>
+<ul>
+<li><strong>Pairs:</strong> the trend of each timeframe for every pair, the confluence and your latest plan. Tap a pair to open its diary.</li>
+<li><strong>Diary:</strong> choose a date and pair. Tap <strong>New day</strong> to create empty rows, then tap a timeframe to enter trend, market state, premium / discount, key level, liquidity, OB / FVG, BOS / MSS, action, chart link and notes.</li>
+<li><strong>Daily plan</strong> (in Diary): HTF bias, previous month, week and day high and low, Asia, London and New York ranges, news, DXY bias, SMT, Plan A, Plan B and invalidation.</li>
+<li><strong>Review:</strong> after the day, edit the daily plan, set whether it was correct and write the lesson.</li>
+<li><strong>Summary:</strong> days planned and accuracy by week or month. A partial review counts as half.</li>
 </ul>
 
-<h2>8. Updates</h2>
-<p>When a new version is ready you will see <strong>A new version is available</strong>. Tap <strong>Update</strong> to load it.</p>
+<h2 id="calendar">8. Calendar</h2>
+<ul>
+<li>Each day shows its closed P/L, with weekly and monthly totals.</li>
+<li>Use <strong>‹</strong> and <strong>›</strong> to change the month. Today has a thicker border.</li>
+<li>Saturday and Sunday are marked as off days.</li>
+<li>Below the grid: trading days, green days, red days, best day and worst day.</li>
+</ul>
+
+<h2 id="settings">9. Settings</h2>
+<ul>
+<li><strong>Lists:</strong> pairs, trade timeframes, mistake tags, market states, actions, premium / discount and sessions. Separate items with commas, then tap <strong>Save</strong>.</li>
+<li><strong>Time &amp; Date:</strong> time zone (Auto follows your device, or enter a GMT offset such as +6), date format, 12 or 24-hour time, and daylight saving (Auto sync is the usual choice).</li>
+<li><strong>Backup:</strong> backup files, CSV, Reset, monthly clean-up and snapshots.</li>
+</ul>
+
+<h2 id="safe">10. Backup and restore</h2>
+<p><strong>Your data lives only in this browser. Clearing the browser's site data deletes it.</strong></p>
+<ul>
+<li>Tap <strong>Settings → Backup → Download backup</strong> often. The file holds accounts, records and lists.</li>
+<li>Keep a copy away from the phone, for example in your email or cloud storage.</li>
+<li>To move to another phone or browser: download a backup on the old one, then use <strong>Restore from file</strong> on the new one.</li>
+<li>Restore replaces everything on that device. You see a preview first, and a snapshot of the current data is saved.</li>
+<li><strong>Snapshots:</strong> the last 10 are kept on this device. Tap one to restore it. They are lost if site data is cleared.</li>
+</ul>
+
+<h2 id="csv">11. Import and export CSV</h2>
+<ol>
+<li>Add your accounts first.</li>
+<li>In Google Sheets, open one tab and choose File → Download → Comma-separated values (.csv).</li>
+<li>In <strong>Settings → Backup</strong>, choose the data group (Trades, Limit orders, Cash flow, Analysis or Daily plans) and tap <strong>Import CSV</strong>.</li>
+<li>Choose whether dates are day first or month first, and match the columns. Columns marked * are required.</li>
+<li>Check the preview, new records, duplicates and errors, then tap <strong>Import</strong>.</li>
+</ol>
+<p><strong>Export CSV</strong> is for reading in a spreadsheet. It is not a backup.</p>
+
+<h2 id="cleanup">12. Monthly clean-up, Reset and defaults</h2>
+<ul>
+<li><strong>Monthly clean-up</strong> is on by default. On the chosen day the app asks you to download the files, and deletes older records only after you confirm.</li>
+<li>Each account balance is carried into its starting balance. Accounts, lists, open trades and pending orders stay.</li>
+<li>Do not import those downloaded CSV files again, or the amounts count twice.</li>
+<li>To keep all your history, turn it off in <strong>Settings → Backup</strong>. You can also change the day and how many months between clean-ups.</li>
+<li><strong>Reset</strong> deletes all records of one group after you type RESET. A snapshot is saved first.</li>
+<li><strong>Restore default settings</strong> (bottom of Settings) resets Lists and Time &amp; Date. Your records stay.</li>
+</ul>
+
+<h2 id="install">13. Install, offline and updates</h2>
+<ul>
+<li><strong>Android (Chrome):</strong> menu ⋮ → <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+<li><strong>iPhone (Safari):</strong> Share → <strong>Add to Home Screen</strong>. The home screen app keeps data separately from Safari, so use one of them, or move your data with a backup file.</li>
+<li>After the first full load the app also opens without internet.</li>
+<li>When you see <strong>A new version is available</strong>, tap <strong>Update</strong>.</li>
+</ul>
+
+<h2 id="faq">14. Common questions</h2>
+<ul>
+<li><strong>My data is missing.</strong> Check that you opened the same browser as before. Chrome, the Telegram in-app browser and private mode each keep separate data.</li>
+<li><strong>I cannot add a trade.</strong> Add an account first.</li>
+<li><strong>"Check the numbers" appears.</strong> Use only digits, a minus sign and a dot.</li>
+<li><strong>Session times look wrong.</strong> Check the time zone and daylight saving mode under Settings → Time &amp; Date.</li>
+<li><strong>Could not open the browser storage.</strong> Leave private mode and open the site again.</li>
+</ul>
 
 <h2>Need help?</h2>
 <p>Send feedback on <a href="https://t.me/FxJournalFeedback">Telegram</a>.</p>
