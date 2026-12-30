@@ -21,7 +21,6 @@ import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 
-private const val MAX_ACCOUNTS = 10
 private const val SETTINGS_ID = "settings"
 
 class LocalJournalRepository(private val store: LocalStore) : JournalRepository {
@@ -71,7 +70,6 @@ class LocalJournalRepository(private val store: LocalStore) : JournalRepository 
         val name = account.name.trim()
         check(name.isNotEmpty(), InputError.NAME_REQUIRED)
         check(others.none { it.name.equals(name, ignoreCase = true) }, InputError.NAME_TAKEN)
-        check(others.size < MAX_ACCOUNTS, InputError.ACCOUNT_LIMIT)
         val saved = account.copy(name = name)
         listOf(put(Stores.ACCOUNTS, saved)) to data.copy(accounts = others + saved)
     }

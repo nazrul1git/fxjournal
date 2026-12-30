@@ -3,6 +3,7 @@
 (function () {
     const KEY = 'fx.lock';
     const AWAY_MS = 60000; // long enough to pick a file without being locked out
+    const TRIES = 'fx.lock.tries';
     const text = new TextEncoder();
 
     const toBase64 = bytes => {
@@ -57,12 +58,20 @@
         const status = make('p', { textContent: '' }, dialog);
         status.setAttribute('role', 'status');
         make('p', { textContent: "Forgot the PIN? Clear this site's data in the browser, then restore a backup file." }, dialog).style.fontSize = '13px';
-        let wrong = 0;
         let open = false;
+        const tries = () => Number(localStorage.getItem(TRIES)) || 0;
+        const hold = () => {
+            button.disabled = true;
+            status.textContent = 'Wrong PIN. Wait 30 seconds.';
+            setTimeout(() => { button.disabled = false; }, 30000);
+        };
+        // Reloading the page does not give new quick tries.
+        if (tries() >= 5) hold();
         form.onsubmit = async event => {
             event.preventDefault();
             button.disabled = true;
             if (await matches(input.value)) {
+                localStorage.removeItem(TRIES);
                 open = true;
                 dialog.close();
                 dialog.remove();
@@ -70,9 +79,10 @@
             }
             input.value = '';
             // Guessing gets slow after a few tries.
-            const wait = ++wrong >= 5 ? 30 : 0;
-            status.textContent = wait ? 'Wrong PIN. Wait 30 seconds.' : 'Wrong PIN.';
-            setTimeout(() => { button.disabled = false; }, wait * 1000);
+            localStorage.setItem(TRIES, String(tries() + 1));
+            if (tries() >= 5) return hold();
+            status.textContent = 'Wrong PIN.';
+            button.disabled = false;
         };
         // Escape or the Back button must not get past it.
         dialog.addEventListener('cancel', event => event.preventDefault());

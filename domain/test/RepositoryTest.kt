@@ -67,9 +67,8 @@ class RepositoryTest {
         repository.saveTrade(trade("1"))
         val used = assertFailsWith<InputException> { repository.deleteAccount(usd.id) }
         assertEquals(InputError.ACCOUNT_IN_USE, used.error)
-        repeat(9) { repository.saveAccount(usd.copy(id = "a$it", name = "A$it")) }
-        val full = assertFailsWith<InputException> { repository.saveAccount(usd.copy(id = "z", name = "Z")) }
-        assertEquals(InputError.ACCOUNT_LIMIT, full.error)
+        repeat(24) { repository.saveAccount(usd.copy(id = "a$it", name = "A$it")) }
+        assertEquals(25, repository.data.value.accounts.size)
     }
 
     @Test fun formatsMoney() {

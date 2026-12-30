@@ -9,7 +9,7 @@ Live: <https://nazrul404.github.io/fxjournal/>
 
 ## Features
 
-- Trades, limit orders, cash flow and up to 10 accounts.
+- Trades, limit orders, cash flow and accounts.
 - Dashboard with reports, market sessions and Key Overlaps.
 - Chart analysis diary, daily plans and a calendar.
 - Works offline after the first visit and can be installed (PWA).
@@ -31,22 +31,11 @@ Live: <https://nazrul404.github.io/fxjournal/>
 Every push to `main` tests, builds and deploys to GitHub Pages
 (Settings → Pages → Source: **GitHub Actions**).
 
-The transfer relay (`relay/`) is a Cloudflare Worker, deployed by the same workflow. It needs two
-repository secrets (Settings → Secrets and variables → Actions):
-
-- `CLOUDFLARE_API_TOKEN`: a token from the "Edit Cloudflare Workers" template.
-- `CLOUDFLARE_ACCOUNT_ID`: the ID of that Cloudflare account.
-
-After changing either secret or the `workers.dev` subdomain, run the workflow again, so the site
-gets the right relay address.
-
 On a computer:
 
     ./kotlin test -m domain -p jvm
     ./kotlin build
     ./kotlin run -m webApp
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
 
 The Noto Sans Bengali font is under the [SIL Open Font License](licenses/NotoSansBengali-OFL.txt).
 

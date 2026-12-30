@@ -24,7 +24,6 @@ fun errorText(error: InputError): String = stringResource(
     when (error) {
         InputError.NAME_REQUIRED -> Res.string.error_name_required
         InputError.NAME_TAKEN -> Res.string.error_name_taken
-        InputError.ACCOUNT_LIMIT -> Res.string.error_account_limit
         InputError.ACCOUNT_IN_USE -> Res.string.error_account_in_use
         InputError.ACCOUNT_REQUIRED -> Res.string.error_account_required
         InputError.PAIR_REQUIRED -> Res.string.error_pair_required

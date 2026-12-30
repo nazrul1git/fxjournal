@@ -87,7 +87,6 @@
     <string name="list_mistakes">Mistake / emotion tags</string>
     <string name="error_name_required">Enter a name.</string>
     <string name="error_name_taken">That name is already used.</string>
-    <string name="error_account_limit">You can have up to 10 accounts.</string>
     <string name="error_account_in_use">This account has trades, orders or cash flow, so it cannot be deleted.</string>
     <string name="error_account_required">Choose an account.</string>
     <string name="error_pair_required">Choose a pair.</string>
