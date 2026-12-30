@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-fXaG0pxWzR49dBPqiC/lerMmOfnRRC3OQDCqdCmrsXA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' wss://0.peerjs.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-fXaG0pxWzR49dBPqiC/lerMmOfnRRC3OQDCqdCmrsXA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' __RELAY__; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
     <meta name="theme-color" content="#14532d">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icon-192.png">
@@ -35,7 +35,6 @@
     <script src="loader.js"></script>
     <script src="recover.js"></script>
     <script src="update.js"></script>
-    <script src="peerjs.min.js"></script>
     <script src="qrcode.js"></script>
     <script src="transfer.js"></script>
     {{kotlin.scripts}}

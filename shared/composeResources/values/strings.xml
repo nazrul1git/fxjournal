@@ -239,8 +239,8 @@
     <string name="full_backup_hint">Everything in one file: accounts, records and lists. Keep it somewhere safe.</string>
     <string name="download_backup">Download backup</string>
     <string name="restore_file">Restore from file</string>
-    <string name="direct_transfer">Direct transfer</string>
-    <string name="direct_transfer_hint">Send everything straight to another browser. Both must be open. It replaces the data there, after a preview.</string>
+    <string name="direct_transfer">Transfer with QR or code</string>
+    <string name="direct_transfer_hint">Send everything to another device on any network. It replaces the data there, after a preview.</string>
     <string name="csv_files">CSV import and export</string>
     <string name="pairs_hint">Tap a pair to add or view its analysis and daily plan.</string>
     <string name="cleanup_every">Every how many months (1 to 12)</string>

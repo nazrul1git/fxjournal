@@ -1,0 +1,9 @@
+// The transfer relay: holds one encrypted upload per code for a few minutes.
+{
+  "name": "fxjournal-transfer",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "DROP", "class_name": "Drop" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Drop"] }]
+}

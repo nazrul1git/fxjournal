@@ -1,15 +1,11 @@
-// Direct transfer between two browsers with one short code (WebRTC).
-// A free public PeerJS server only introduces the two browsers to each other; the introduction is
-// encrypted with a key made from the code. The data goes from browser to browser and is not stored.
+// Transfer between two devices with a code or a QR code, on any network.
+// The data is compressed and encrypted here with a key made from the code, waits at most 15 minutes
+// on this project's own Cloudflare relay (relay/worker.js), and is removed once received.
 (function () {
+    const RELAY = '__RELAY__'; // filled in when the site is built
     const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // none that look alike
     const LENGTH = 16;
-    const MAX_LENGTH = 50 * 1024 * 1024;
-    // STUN finds the way between networks; the PeerJS TURN relay is used when there is no direct way.
-    const SERVERS = [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
-    ];
+    const MAX_BYTES = 1900000;
     const text = new TextEncoder();
 
     function random(length) {
@@ -29,9 +25,9 @@
     async function derive(code) {
         const base = await crypto.subtle.importKey('raw', text.encode(code), 'PBKDF2', false, ['deriveBits']);
         const bits = new Uint8Array(await crypto.subtle.deriveBits(
-            { name: 'PBKDF2', hash: 'SHA-256', salt: text.encode('fxjournal-transfer-3'), iterations: 1000 } /* the code is long and random, so no slow stretching is needed */, base, 512));
-        const name = 'fxj' + Array.from(bits.slice(0, 20), b => b.toString(16).padStart(2, '0')).join('');
-        const key = await crypto.subtle.importKey('raw', bits.slice(32), 'AES-GCM', false, ['encrypt', 'decrypt']);
+            { name: 'PBKDF2', hash: 'SHA-256', salt: text.encode('fxjournal-transfer-4'), iterations: 1000 } /* the code is long and random, so no slow stretching is needed */, base, 512));
+        const name = Array.from(bits.slice(0, 32), b => b.toString(16).padStart(2, '0')).join('');
+        const key = await crypto.subtle.importKey('raw', bits.slice(32, 64), 'AES-GCM', false, ['encrypt', 'decrypt']);
         return { name, key };
     }
 
@@ -44,12 +40,25 @@
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const packed = await pipe(text.encode(value), new CompressionStream('gzip'));
         const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, packed);
-        return { iv: iv.buffer, data };
+        return new Blob([iv, data]);
     }
 
-    async function open(key, box) {
-        const packed = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(box.iv) }, key, box.data);
+    async function open(key, bytes) {
+        const packed = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12));
         return new TextDecoder().decode(await pipe(new Uint8Array(packed), new DecompressionStream('gzip')));
+    }
+
+    async function request(name, options) {
+        let response;
+        try {
+            response = await fetch(RELAY + '/t/' + name, Object.assign({ cache: 'no-store', referrerPolicy: 'origin' }, options));
+        } catch (e) {
+            throw new Error('Could not reach the transfer service. Check your internet and try again.');
+        }
+        if (response.status === 404) throw new Error('Nothing found. Check the code. A code works once and lasts 15 minutes.');
+        if (response.status === 413) throw new Error('The journal is too large to transfer. Use a backup file.');
+        if (!response.ok) throw new Error('The transfer service is not available now. Try later or use a backup file.');
+        return response;
     }
 
     function element(tag, props, parent) {
@@ -99,64 +108,24 @@
         }
         element('style', { textContent: STYLE }, root);
         const box = element('div', { className: 'box' }, root);
-        element('h2', { textContent: 'Direct transfer' }, box);
+        element('h2', { textContent: 'Transfer to another device' }, box);
         const body = element('div', {}, box);
         const status = element('p', { className: 'status' }, box);
         status.setAttribute('role', 'status');
-        let peer = null;
-        const stop = () => {
-            if (peer) peer.destroy();
-            peer = null;
-        };
-        element('button', { textContent: 'Close', onclick: () => { stop(); root.remove(); } }, box);
+        element('button', { textContent: 'Close', onclick: () => root.remove() }, box);
         document.documentElement.appendChild(root);
 
         const say = message => { status.textContent = message; };
-        const NO_WAY = 'Could not connect the two devices. Try again, use the same Wi-Fi, or use a backup file.';
-
-        /** A connection to the introducing server, under [name] if one is given. */
-        function join(name, onError) {
-            const options = { config: { iceServers: SERVERS, iceTransportPolicy: window.fxTransferPolicy || 'all' } };
-            const made = name ? new Peer(name, options) : new Peer('fxr' + random(24), options);
-            peer = made;
-            return new Promise((resolve, reject) => {
-                const limit = setTimeout(() => reject(new Error('Could not reach the connection service. Check your internet and try again.')), 15000);
-                made.on('open', () => { made.wasOpen = true; clearTimeout(limit); resolve(made); });
-                // A phone drops the line when the page goes to the background; it is taken up again.
-                made.on('disconnected', () => setTimeout(() => {
-                    if (!made.destroyed && made.disconnected) made.reconnect();
-                }, 1000));
-                made.on('error', error => {
-                    // Lines lost this way come back by themselves.
-                    if (made.wasOpen && ['network', 'disconnected', 'socket-error', 'socket-closed', 'server-error'].includes(error.type)) return;
-                    clearTimeout(limit);
-                    const message = new Error(error.type === 'peer-unavailable'
-                        ? 'No device is waiting with this code. Check it and keep the other page open.'
-                        : NO_WAY);
-                    reject(message);
-                    if (onError) onError(message);
-                });
-            });
-        }
-
-        /** Shows a code and waits for the other device to use it. */
+        /** Uploads the encrypted data and shows the code for it. */
         async function send() {
             const code = random(LENGTH);
-            say('Making your code…');
+            say('Encrypting and sending…');
             const { name, key } = await derive(code);
-            const made = await join(name, error => say(error.message));
-            made.on('connection', connection => {
-                say('Connecting…');
-                connection.on('data', reply => {
-                    if (reply === 'received') say('Sent. Check the other device to finish.');
-                });
-                connection.on('open', async () => {
-                    say('Sending…');
-                    connection.send(await seal(key, backupText));
-                });
-            });
+            const sealed = await seal(key, backupText);
+            if (sealed.size > MAX_BYTES) throw new Error('The journal is too large to transfer. Use a backup file.');
+            await request(name, { method: 'PUT', body: sealed });
             body.textContent = '';
-            element('p', { textContent: "Scan with the other device's camera, and keep this page open." }, body);
+            element('p', { textContent: "Scan with the other device's camera." }, body);
             body.appendChild(qrImage(location.origin + location.pathname + '#receive=' + shown(code)));
             element('p', { textContent: 'Or type this code there:' }, body);
             element('div', { className: 'code', textContent: shown(code) }, body);
@@ -164,33 +133,29 @@
                 textContent: 'Copy code',
                 onclick: () => navigator.clipboard.writeText(shown(code)).then(() => say('Copied.'), () => say('Select the code and copy it.')),
             }, body);
-            say('Waiting for the other device…');
+            say('Ready. It works once, within 15 minutes.');
         }
 
         async function receive(typed) {
             const code = typed.toUpperCase().replace(/[^A-Z0-9]/g, '');
             if (code.length !== LENGTH) throw new Error('The code has ' + LENGTH + ' letters and numbers.');
-            say('Connecting…');
+            say('Receiving…');
             const { name, key } = await derive(code);
-            stop();
-            let fail;
-            const failed = new Promise((_, reject) => { fail = reject; });
-            const made = await join(null, error => fail(error));
-            const connection = made.connect(name, { reliable: true });
-            const arrived = new Promise(resolve => connection.on('data', resolve));
-            const limit = setTimeout(() => fail(new Error(NO_WAY)), 45000);
-            const box = await Promise.race([arrived, failed]);
-            clearTimeout(limit);
-            const data = await open(key, box);
-            if (data.length > MAX_LENGTH) throw new Error('The data is too large.');
+            const bytes = new Uint8Array(await (await request(name)).arrayBuffer());
+            let data;
+            try {
+                data = await open(key, bytes);
+            } catch (e) {
+                throw new Error('The data is damaged. Send it again.');
+            }
             if (!root.isConnected) return; // closed while waiting
-            connection.send('received');
             root.remove();
-            setTimeout(() => made.destroy(), 1500);
             onReceived(data);
+            // Used once. If this fails, it still expires by itself.
+            request(name, { method: 'DELETE' }).catch(() => {});
         }
 
-        element('p', { textContent: 'Copy your journal to another device. Keep this screen open on both. Nothing is stored online.' }, body);
+        element('p', { textContent: 'Copy your journal to another device on any network. It is encrypted with the code, so share the code only with yourself.' }, body);
         const sendButton = element('button', { textContent: 'Send: get a code' }, body);
         element('p', { textContent: 'Or receive: type the code from the other device.' }, body);
         const input = element('input', { placeholder: 'XXXX-XXXX-XXXX-XXXX', maxLength: 24, autocomplete: 'off', spellcheck: false }, body);
@@ -200,7 +165,6 @@
         sendButton.onclick = () => {
             sendButton.disabled = receiveButton.disabled = true;
             send().catch(error => {
-                stop();
                 sendButton.disabled = receiveButton.disabled = false;
                 say(error.message);
             });
@@ -208,16 +172,15 @@
         receiveButton.onclick = () => {
             receiveButton.disabled = sendButton.disabled = true;
             receive(input.value).catch(error => {
-                stop();
                 receiveButton.disabled = false;
                 sendButton.disabled = !backupText;
                 say(error.message);
             });
         };
 
-        if (!window.RTCPeerConnection || !window.Peer || !window.crypto || !crypto.subtle || !window.CompressionStream) {
+        if (!window.crypto || !crypto.subtle || !window.CompressionStream) {
             sendButton.disabled = receiveButton.disabled = true;
-            say('This browser does not support direct transfer. Use a backup file.');
+            say('This browser does not support transfer. Use a backup file.');
         } else if (!backupText) {
             sendButton.disabled = true;
             say('This browser has no records to send.');

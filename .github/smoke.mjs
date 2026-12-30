@@ -69,55 +69,54 @@ privacy.on('console', m => { if (/Content Security Policy/i.test(m.text())) prob
 await privacy.goto('http://localhost:8080/privacy.html');
 await privacy.goto('http://localhost:8080/how-to-use.html');
 if (!(await privacy.textContent('body')).includes('How to use FX Journal')) problems.push('privacy page did not render');
-// Direct transfer through the real services: the text must arrive unchanged.
+// Transfer through the real relay: the text must arrive unchanged, once.
 const sample = JSON.stringify({ note: 'বাংলা '.repeat(20000) });
-async function transfer(policy) {
-    const pages = [await context.newPage(), await context.newPage()];
-    for (const p of pages) {
-        p.on('console', m => { if (/Content Security Policy/i.test(m.text())) problems.push('transfer: ' + m.text()); });
-        await p.goto('http://localhost:8080/');
-        await p.evaluate(value => { window.fxTransferPolicy = value; }, policy);
-    }
-    const [sender, receiver] = pages;
-    try {
-        await sender.evaluate(text => window.fxTransfer(text, () => {}), sample);
-        await receiver.evaluate(() => window.fxTransfer('', text => { window.received = text; }));
-        await sender.click('#fx-transfer button:text-is("Send: get a code")');
-        const code = await sender.locator('#fx-transfer .code').textContent({ timeout: 30000 });
-        await receiver.fill('#fx-transfer input', code);
-        await receiver.click('#fx-transfer button:text-is("Receive")');
-        await receiver.waitForFunction(() => window.received, null, { timeout: 45000 });
-        return (await receiver.evaluate(() => window.received)) === sample ? 'OK' : 'the data changed';
-    } catch (e) {
-        const said = await Promise.all(pages.map(p => p.locator('#fx-transfer .status').textContent({ timeout: 2000 }).catch(() => '')));
-        return said.join(' / ');
-    } finally {
-        for (const p of pages) await p.close();
-    }
+async function open() {
+    const p = await context.newPage();
+    p.on('console', m => { if (/Content Security Policy|CORS/i.test(m.text())) problems.push('transfer: ' + m.text()); });
+    await p.goto('http://localhost:8080/');
+    return p;
 }
-const direct = await transfer('all');
-console.log('TRANSFER DIRECT: ' + direct);
-if (direct !== 'OK') problems.push('Direct transfer failed: ' + direct);
-// The relay is what different networks may need; it is reported, not required.
-console.log('TRANSFER RELAY ONLY: ' + await transfer('relay'));
-// A scanned QR link must open the app and receive by itself.
-const shower = await context.newPage();
-await shower.goto('http://localhost:8080/');
-await shower.evaluate(() => window.fxTransfer(JSON.stringify({ test: 1 }), () => {}));
-await shower.click('#fx-transfer button:text-is("Send: get a code")');
-const link = await shower.locator('#fx-transfer img').getAttribute('data-link', { timeout: 30000 });
-await shower.screenshot({ path: 'qr.png' });
-const scanner = await context.newPage();
-// As on a phone where the app is already open: only the part after "#" changes.
-await scanner.goto('http://localhost:8080/');
-await scanner.waitForSelector('canvas', { timeout: 60000 });
-const began = Date.now();
-await scanner.goto(link);
+const status = p => p.locator('#fx-transfer .status').textContent({ timeout: 2000 }).catch(() => 'no screen');
+const sender = await open();
+const receiver = await open();
 try {
-    await shower.waitForFunction(() => /^Sent/.test(document.querySelector('#fx-transfer .status').textContent), null, { timeout: 90000 });
-    console.log('TRANSFER QR: OK in ' + (Date.now() - began) + ' ms including app start');
-} catch {
-    problems.push('QR transfer failed: ' + await scanner.locator('#fx-transfer .status').textContent({ timeout: 2000 }).catch(() => 'no screen'));
+    await sender.evaluate(text => window.fxTransfer(text, () => {}), sample);
+    await sender.click('#fx-transfer button:text-is("Send: get a code")');
+    const code = await sender.locator('#fx-transfer .code').textContent({ timeout: 30000 });
+    await receiver.evaluate(() => window.fxTransfer('', text => { window.received = text; }));
+    await receiver.fill('#fx-transfer input', code);
+    await receiver.click('#fx-transfer button:text-is("Receive")');
+    await receiver.waitForFunction(() => window.received, null, { timeout: 30000 });
+    if (await receiver.evaluate(() => window.received) !== sample) throw new Error('the data changed');
+    await receiver.waitForTimeout(3000);
+    await receiver.evaluate(() => window.fxTransfer('', () => {}));
+    await receiver.fill('#fx-transfer input', code);
+    await receiver.click('#fx-transfer button:text-is("Receive")');
+    await receiver.waitForFunction(() => /Nothing found/.test(document.querySelector('#fx-transfer .status').textContent), null, { timeout: 30000 });
+    console.log('TRANSFER CODE: OK');
+} catch (e) {
+    problems.push('Transfer failed: ' + e.message.split('\n')[0] + ' / ' + await status(sender) + ' / ' + await status(receiver));
+}
+// A scanned QR link must open the app and receive by itself, also where the app is already open.
+const shower = await open();
+const scanner = await open();
+try {
+    await shower.evaluate(() => window.fxTransfer(JSON.stringify({ test: 1 }), () => {}));
+    await shower.click('#fx-transfer button:text-is("Send: get a code")');
+    const link = await shower.locator('#fx-transfer img').getAttribute('data-link', { timeout: 30000 });
+    await shower.screenshot({ path: 'qr.png' });
+    await scanner.waitForSelector('canvas', { timeout: 60000 });
+    const reloaded = scanner.waitForEvent('load', { timeout: 30000 });
+    await scanner.goto(link);
+    await reloaded.catch(() => {});
+    await scanner.waitForSelector('canvas', { timeout: 60000 });
+    await scanner.waitForTimeout(5000);
+    const left = await scanner.locator('#fx-transfer').count();
+    if (left) throw new Error(await status(scanner));
+    console.log('TRANSFER QR: OK');
+} catch (e) {
+    problems.push('QR transfer failed: ' + e.message.split('\n')[0]);
 }
 await browser.close();
 
