@@ -161,7 +161,8 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
                             Text(stringResource(Res.string.load_failed), Modifier.padding(16.dp))
                             Button(onClick = viewModel::load) { Text(stringResource(Res.string.retry)) }
                         }
-                        else -> NavHost(navigation, startDestination = Section.JOURNAL.route) {
+                        else -> CompositionLocalProvider(LocalReset provides { group -> backup.reset(group) }) {
+                        NavHost(navigation, startDestination = Section.JOURNAL.route) {
                             composable(Section.DASHBOARD.route) { DashboardScreen(state, viewModel, wide) }
                             composable(Section.JOURNAL.route) { JournalScreen(state, viewModel, wide) }
                             composable(Section.ANALYSIS.route) { AnalysisScreen(state, viewModel, wide) }
@@ -169,6 +170,7 @@ private fun Shell(viewModel: JournalViewModel = koinViewModel(), backup: BackupV
                             composable(Section.MORE.route) {
                                 SettingsScreen(state.data, viewModel, backup, moreTab) { moreTab = it }
                             }
+                        }
                         }
                     }
                     }

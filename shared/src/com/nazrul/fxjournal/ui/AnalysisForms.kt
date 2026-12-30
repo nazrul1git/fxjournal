@@ -39,6 +39,7 @@ fun AnalysisForm(
         title = "$pair $timeframe · ${dateText(date)}",
         error = error,
         onDismiss = onClose,
+        onDelete = if (row != null) ({ confirmDelete = true }) else null,
         onSave = {
             val saved = Analysis(
                 id = row?.id ?: newId(), updatedAt = now(), date = date, pair = pair, timeframe = timeframe,
@@ -59,7 +60,6 @@ fun AnalysisForm(
         Field(stringResource(Res.string.bos_mss), bos) { bos = it }
         Field(stringResource(Res.string.chart_link), chart) { chart = it }
         Field(stringResource(Res.string.notes), notes, lines = 3) { notes = it }
-        if (row != null) TextButton(onClick = { confirmDelete = true }) { Text(stringResource(Res.string.delete)) }
     }
     if (confirmDelete && row != null) {
         ConfirmDialog(stringResource(Res.string.confirm_delete), { confirmDelete = false }) {
@@ -116,6 +116,7 @@ fun PlanDayForm(
         title = "$pair · ${dateText(date)}",
         error = error,
         onDismiss = onClose,
+        onDelete = if (plan != null) ({ confirmDelete = true }) else null,
         onSave = {
             if (!listOf(month, week, previousDay, asia, london, newYork).all { it.valid }) {
                 error = InputError.BAD_NUMBER
@@ -146,7 +147,6 @@ fun PlanDayForm(
         Field(stringResource(Res.string.invalidation), invalidation) { invalidation = it }
         ListChoices(stringResource(Res.string.review), settings.reviews, review, optional = true) { review = it }
         Field(stringResource(Res.string.lesson), lesson, lines = 2) { lesson = it }
-        if (plan != null) TextButton(onClick = { confirmDelete = true }) { Text(stringResource(Res.string.delete)) }
     }
     if (confirmDelete && plan != null) {
         ConfirmDialog(stringResource(Res.string.confirm_delete), { confirmDelete = false }) {

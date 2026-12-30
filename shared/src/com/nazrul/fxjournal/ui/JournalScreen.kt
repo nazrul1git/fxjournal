@@ -58,6 +58,7 @@ fun AccountFilter(state: JournalState, viewModel: JournalViewModel) {
 }
 
 /** A list with an add button above it and an empty state. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T> RecordList(
     items: List<T>,
@@ -66,6 +67,7 @@ fun <T> RecordList(
     canAdd: Boolean,
     onAdd: () -> Unit,
     header: (@Composable () -> Unit)? = null,
+    reset: (@Composable () -> Unit)? = null,
     row: @Composable (T) -> Unit,
 ) {
     LazyColumn(
@@ -74,7 +76,10 @@ fun <T> RecordList(
         verticalArrangement = Arrangement.spacedBy(if (header == null) 8.dp else 0.dp),
     ) {
         item {
-            if (canAdd) Button(onClick = onAdd) { Text(addLabel) } else Text(stringResource(Res.string.need_account))
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                if (canAdd) Button(onClick = onAdd) { Text(addLabel) } else Text(stringResource(Res.string.need_account))
+                reset?.invoke()
+            }
         }
         if (items.isEmpty()) {
             if (canAdd) item { Text(emptyText, Modifier.padding(vertical = 24.dp).fillMaxWidth()) }

@@ -51,7 +51,13 @@ class LocalJournalRepository(private val store: LocalStore) : JournalRepository 
         else settings.copy(tradeTimeframes = settings.tradeTimeframes - "1m")
         // The first default for Sydney was an hour late. A row the user changed is left alone.
         val oldSydney = TimeWindow("Sydney", 4 * 60, 13 * 60, DstRule.AUSTRALIA)
+        // The first default had twelve pairs. A list the user changed is left alone.
+        val oldPairs = listOf(
+            "XAUUSD", "EURUSD", "GBPUSD", "BTCUSD", "USDJPY", "XAGUSD",
+            "NASDAQ", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "GBPJPY",
+        )
         return current.copy(
+            pairs = if (current.pairs == oldPairs) AppSettings().pairs else current.pairs,
             marketSessions = current.marketSessions.map {
                 val row = if (it == oldSydney) it.copy(start = 3 * 60, end = 12 * 60) else it
                 // A session added again by hand was saved without its daylight saving rule.

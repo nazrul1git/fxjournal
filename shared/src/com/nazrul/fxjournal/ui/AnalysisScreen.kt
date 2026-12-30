@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nazrul.fxjournal.domain.calc.*
 import com.nazrul.fxjournal.domain.model.*
+import com.nazrul.fxjournal.domain.repository.DataGroup
 import com.nazrul.fxjournal.presentation.*
 import com.nazrul.fxjournal.res.*
 import kotlinx.datetime.DateTimeUnit
@@ -103,6 +104,7 @@ private fun PairsTab(data: AppData, wide: Boolean, onOpen: (String) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DiaryTab(
     data: AppData,
@@ -117,6 +119,10 @@ private fun DiaryTab(
     val rows = data.analyses.filter { it.date == date && it.pair == pair }.associateBy { it.timeframe }
     val plan = data.dailyPlans.firstOrNull { it.date == date && it.pair == pair }
 
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ResetAll(DataGroup.ANALYSES, data.analyses.isNotEmpty())
+        ResetAll(DataGroup.DAILY_PLANS, data.dailyPlans.isNotEmpty())
+    }
     DateField(date, onDate)
     ListChoices(stringResource(Res.string.pair), allPairs(data), pair) { onPair(it.orEmpty()) }
     if (data.settings.analysisTimeframes.any { it !in rows }) {

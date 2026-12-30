@@ -8,6 +8,7 @@ import com.nazrul.fxjournal.domain.calc.TradeResult
 import com.nazrul.fxjournal.domain.calc.result
 import com.nazrul.fxjournal.domain.calc.toUsd
 import com.nazrul.fxjournal.domain.model.*
+import com.nazrul.fxjournal.domain.repository.DataGroup
 import com.nazrul.fxjournal.domain.repository.InputError
 import com.nazrul.fxjournal.presentation.*
 import com.nazrul.fxjournal.res.*
@@ -53,6 +54,7 @@ fun TradesTab(state: JournalState, viewModel: JournalViewModel, wide: Boolean) {
         emptyText = stringResource(Res.string.empty_trades),
         canAdd = data.accounts.isNotEmpty(),
         onAdd = { editing = Editing(null) },
+        reset = { ResetAll(DataGroup.TRADES, data.trades.isNotEmpty()) },
         header = if (wide) ({ TableRow(headings, header = true) }) else null,
     ) { trade ->
         val plan = trade.plan
@@ -92,6 +94,7 @@ private fun TradeForm(trade: Trade?, state: JournalState, viewModel: JournalView
         title = stringResource(if (trade == null) Res.string.add_trade else Res.string.edit_trade),
         error = error,
         onDismiss = onClose,
+        onDelete = if (trade != null) ({ confirmDelete = true }) else null,
         onSave = {
             val plan = fields.toPlan()
             if (plan == null || !isNumberOrEmpty(profit)) {
@@ -119,7 +122,6 @@ private fun TradeForm(trade: Trade?, state: JournalState, viewModel: JournalView
             Text(stringResource(Res.string.cent_hint))
         }
         PlanInputs(fields, state.data)
-        if (trade != null) TextButton(onClick = { confirmDelete = true }) { Text(stringResource(Res.string.delete)) }
     }
     if (confirmDelete && trade != null) {
         ConfirmDialog(stringResource(Res.string.confirm_delete), { confirmDelete = false }) {

@@ -145,8 +145,7 @@ data class AppSettings(
     val lastAccountId: String? = null,
     val lastPair: String? = null,
     val pairs: List<String> = listOf(
-        "XAUUSD", "EURUSD", "GBPUSD", "BTCUSD", "USDJPY", "XAGUSD",
-        "NASDAQ", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "GBPJPY",
+        "XAUUSD", "XAGUSD", "EURUSD", "GBPUSD", "BTCUSD", "USDJPY"
     ),
     val analysisTimeframes: List<String> = listOf("M", "W", "D", "4H", "1H"),
     val tradeTimeframes: List<String> = listOf("M", "W", "D", "4H", "1H", "15m", "5m"),

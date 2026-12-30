@@ -17,7 +17,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 
-private const val MAX_SNAPSHOTS = 10
+private const val MAX_SNAPSHOTS = 3
 
 /** Small device settings that are never part of a backup. */
 interface Preferences {

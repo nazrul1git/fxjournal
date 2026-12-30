@@ -29,7 +29,7 @@ class BackupTest {
         assertFailsWith<BadBackupException> { decodeBackup(text.replace("Main", "Mine")) }
     }
 
-    @Test fun keepsTheLastTenSnapshotsAndRestores() = runTest {
+    @Test fun keepsTheLastThreeSnapshotsAndRestores() = runTest {
         val phone = device("phone")
         phone.manager.run()
         assertEquals(0, phone.manager.status.value.snapshots.size)
@@ -38,10 +38,10 @@ class BackupTest {
             phone.manager.run()
             phone.manager.run()
         }
-        assertEquals(10, phone.manager.status.value.snapshots.size)
+        assertEquals(3, phone.manager.status.value.snapshots.size)
 
         phone.manager.restore(phone.manager.status.value.snapshots.last())
-        assertEquals("A2", phone.repository.data.value.accounts.single().name)
+        assertEquals("A9", phone.repository.data.value.accounts.single().name)
     }
 
     @Test fun resetSavesASnapshotFirst() = runTest {

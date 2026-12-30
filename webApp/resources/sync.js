@@ -1,5 +1,4 @@
-// Keeps linked devices the same, and merges a transferred copy. Everything is merged and
-// encrypted here; the relay only stores one unreadable block per group of linked devices.
+// Merges a transferred copy with the data on this device. Everything happens in this browser.
 (function () {
     const LISTS = ['accounts', 'trades', 'orders', 'cashFlows', 'analyses', 'dailyPlans'];
     const OWN_SETTINGS = ['lastAccountId', 'lastPair']; // stay different on each device
@@ -109,7 +108,7 @@
     const tradeKey = t => canonical([t.plan.date, t.plan.accountId, t.plan.pair, t.plan.timeframe, t.direction || t.type, t.plan.entry, t.plan.lotSize, t.profitLoss]);
     const cashKey = c => canonical([c.date, c.accountId, c.type, c.amount]);
 
-    /** [base] is what both sides had at the last sync, or null for a first merge. */
+    /** [base] is what both sides had before, or null for a first merge. */
     function merge(base, mine, theirs) {
         if (!base) {
             // Accounts first, so the same trade on both sides is recognised.
@@ -158,17 +157,6 @@
     }
 
     const count = data => LISTS.reduce((n, name) => n + data[name].length, 0);
-    const losesRecords = (from, to) => LISTS.some(name => {
-        const ids = byId(to[name]);
-        return from[name].some(r => !ids.has(r.id));
-    });
-    /** Settings that stay on each device are not part of what is compared. */
-    function shared(data) {
-        const settings = Object.assign({}, data.settings);
-        for (const key of OWN_SETTINGS) delete settings[key];
-        return Object.assign({}, data, { settings });
-    }
-
     if (typeof module !== 'undefined') { module.exports = { merge, canonical }; return; }
 
     // ---- The app's side ----
@@ -189,174 +177,6 @@
         }
         return false;
     }
-
-    function database() {
-        return new Promise((resolve, reject) => {
-            const open = indexedDB.open('fxsync', 1);
-            open.onupgradeneeded = () => open.result.createObjectStore('kv');
-            open.onsuccess = () => resolve(open.result);
-            open.onerror = () => reject(open.error);
-        });
-    }
-    async function stored(value) {
-        const db = await database();
-        return new Promise((resolve, reject) => {
-            const tx = db.transaction('kv', value === undefined ? 'readonly' : 'readwrite');
-            const store = tx.objectStore('kv');
-            const request = value === undefined ? store.get('group') : value === null ? store.delete('group') : store.put(value, 'group');
-            tx.oncomplete = () => { db.close(); resolve(value === undefined ? request.result || null : value); };
-            tx.onerror = () => { db.close(); reject(tx.error); };
-        });
-    }
-
-    function deviceName() {
-        const agent = navigator.userAgent;
-        const browser = /Edg\//.test(agent) ? 'Edge' : /Firefox\//.test(agent) ? 'Firefox' : /Chrome\//.test(agent) ? 'Chrome' : /Safari\//.test(agent) ? 'Safari' : 'Browser';
-        const system = /Android/.test(agent) ? 'Android' : /iPhone|iPad/.test(agent) ? 'iOS' : /Windows/.test(agent) ? 'Windows' : /Mac/.test(agent) ? 'Mac' : /Linux/.test(agent) ? 'Linux' : 'device';
-        return browser + ' on ' + system;
-    }
-
-    /** The group's block on the relay: { version, value }, or null if there is none. */
-    async function fetchGroup(code, known) {
-        const { name, key } = await KIT.derive(code, 'fxjournal-sync-1');
-        const response = await KIT.call('/s/' + name + (known ? '?v=' + known : ''), {});
-        if (response.status === 304) return { version: known, value: null, name, key };
-        if (response.status === 404) return null;
-        if (!response.ok) throw new Error('Sync is not available now.');
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        return { version: Number(response.headers.get('X-Version')), value: JSON.parse(await KIT.open(key, bytes)), name, key };
-    }
-
-    /** False when another device wrote first. */
-    async function storeGroup(group, value) {
-        const body = await KIT.seal(group.key, JSON.stringify(value));
-        const response = await KIT.call('/s/' + group.name, { method: 'PUT', body, headers: { 'If-Version': String(group.version) } });
-        if (response.status === 412) return false;
-        if (response.status === 413) throw new Error('The journal is too large to sync.');
-        if (!response.ok) throw new Error('Sync is not available now.');
-        group.version = Number(response.headers.get('X-Version'));
-        return true;
-    }
-
-    let busy = false;
-    let state = 'Not linked';
-    let devices = null;
-    const watchers = new Set();
-    const tell = text => { if (text) state = text; watchers.forEach(w => w()); };
-
-    /** One round: fetch, merge, write here, write there. */
-    async function sync(look) {
-        if (busy || !app || !window.navigator.onLine) return;
-        busy = true;
-        try {
-            const config = await stored();
-            if (!config) return;
-            let mine = local();
-            if (!mine) return;
-            const changedHere = !same(shared(mine), shared(config.base));
-            // Nothing new here: ask the relay only now and then.
-            if (!changedHere && !look) return;
-            let group = await fetchGroup(config.code, changedHere || !devices ? 0 : config.version);
-            if (!group) {
-                await stored(null);
-                devices = null;
-                return tell('The sync group has ended. This device is no longer linked.');
-            }
-            if (!group.value) return tell('Up to date');
-            const value = group.value;
-            if (value.removed.includes(config.device)) {
-                await stored(null);
-                devices = null;
-                return tell('This device was removed from sync. Its data stays here.');
-            }
-            mine = local();
-            // A browser that lost its records must not delete them everywhere.
-            const lost = count(mine) === 0 && count(config.base) > 0;
-            const merged = lost ? Object.assign({}, value.data, { settings: mine.settings }) : merge(config.base, mine, value.data);
-            if (!same(shared(merged), shared(mine)) && !(await put(mine, merged, losesRecords(mine, merged)))) return;
-            const me = value.devices[config.device];
-            const news = !same(shared(merged), shared(value.data)) || !me || Date.now() - me.seen > 10 * 60 * 1000;
-            if (news) {
-                value.data = merged;
-                value.devices[config.device] = { name: deviceName(), seen: Date.now() };
-                if (!(await storeGroup(group, value))) return; // the next round starts again
-            }
-            devices = value.devices;
-            await stored(Object.assign(config, { base: merged, version: group.version }));
-            tell('Up to date');
-        } catch (e) {
-            tell(e.message || 'Sync failed.');
-        } finally {
-            busy = false;
-        }
-    }
-
-    /** Waits for a running round, so two changes of the link never cross. */
-    async function alone(task) {
-        while (busy) await sleep(100);
-        busy = true;
-        try { return await task(); } finally { busy = false; }
-    }
-
-    /** A new group that holds this device's data. */
-    const start = () => alone(async () => {
-        const mine = local();
-        if (!mine || count(mine) === 0) throw new Error('Add an account first, then start sync.');
-        const code = KIT.random(16);
-        const { name, key } = await KIT.derive(code, 'fxjournal-sync-1');
-        const device = KIT.random(12);
-        const group = { name, key, version: 0 };
-        const value = { data: mine, devices: { [device]: { name: deviceName(), seen: Date.now() } }, removed: [] };
-        if (!(await storeGroup(group, value))) throw new Error('Try again.');
-        await stored({ code, device, version: group.version, base: mine });
-        devices = value.devices;
-        tell('Up to date');
-    });
-
-    /** [how] is 'merge' or 'replace'. */
-    const join = (code, how) => alone(async () => {
-        const group = await fetchGroup(code, 0);
-        if (!group) throw new Error('No sync group with this code.');
-        const mine = local();
-        const value = group.value;
-        const next = how === 'replace'
-            ? Object.assign({}, value.data, { settings: Object.assign({}, value.data.settings, { lastAccountId: null, lastPair: null }) })
-            : merge(null, mine, value.data);
-        if (!(await put(mine, next, true))) throw new Error('The data here changed meanwhile. Try again.');
-        const device = KIT.random(12);
-        value.data = next;
-        value.devices[device] = { name: deviceName(), seen: Date.now() };
-        if (!(await storeGroup(group, value))) throw new Error('Another device was syncing. Try again.');
-        await stored({ code, device, version: group.version, base: next });
-        devices = value.devices;
-        tell('Up to date');
-    });
-
-    /** Removes [device] from the group; this device keeps its data. */
-    const remove = device => alone(async () => {
-        const config = await stored();
-        if (!config) return;
-        for (let tries = 0; tries < 4; tries++) {
-            const group = await fetchGroup(config.code, 0);
-            if (!group) break;
-            delete group.value.devices[device];
-            if (!group.value.removed.includes(device)) group.value.removed.push(device);
-            if (Object.keys(group.value.devices).length === 0) {
-                await KIT.call('/s/' + group.name, { method: 'DELETE' });
-            } else if (!(await storeGroup(group, group.value))) {
-                continue;
-            }
-            devices = group.value.devices;
-            break;
-        }
-        if (device === config.device) {
-            await stored(null);
-            devices = null;
-            tell('Not linked');
-        } else {
-            tell('Device removed');
-        }
-    });
 
     // ---- Screens ----
 
@@ -384,84 +204,6 @@
             button.disabled = false;
         };
         return button;
-    }
-
-    const clean = typed => typed.toUpperCase().replace(/[^A-Z0-9]/g, '');
-
-    async function openSync(scanned) {
-        const view = screen('Sync devices');
-        if (!view) return;
-        const { body, say, root } = view;
-        let drawn = '';
-        let showCode = false;
-
-        async function draw(force) {
-            const config = await stored();
-            if (!root.isConnected) return watchers.delete(watch);
-            const now = canonical([config && config.device, devices, showCode]);
-            say(config || state !== 'Up to date' ? state : '');
-            if (!force && now === drawn) return;
-            drawn = now;
-            body.textContent = '';
-            if (config) linked(config);
-            else unlinked();
-        }
-        const watch = () => draw(false);
-
-        function linked(config) {
-            KIT.element('p', { textContent: 'This device is linked. Changes are shared automatically while the app is open.' }, body);
-            KIT.element('p', { textContent: 'Active sync devices:' }, body).style.fontWeight = '700';
-            for (const [id, device] of Object.entries(devices || {})) {
-                const mine = id === config.device;
-                const row = KIT.element('div', {}, body);
-                row.className = 'device';
-                row.style.cssText = 'display:flex;align-items:center;gap:8px;margin:6px 0;padding:10px;border:1px solid #94a3b8;border-radius:10px';
-                const when = new Date(device.seen).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-                const label = KIT.element('div', { textContent: device.name + (mine ? ' (this device)' : ' · last seen ' + when) }, row);
-                label.style.flex = '1';
-                action(view, row, mine ? 'Stop' : 'Remove', async () => {
-                    if (!confirm(mine ? 'Stop syncing this device? Its data stays.' : 'Remove this device from sync? Its data stays on it.')) return say('');
-                    await remove(id);
-                    await draw(true);
-                });
-            }
-            if (!devices) KIT.element('p', { textContent: 'Loading the list…' }, body);
-            if (showCode) {
-                KIT.element('p', { textContent: 'On the other device, scan this or type the code. Keep it private: anyone with it can read your journal.' }, body);
-                body.appendChild(KIT.qr(location.origin + location.pathname + '#sync=' + KIT.shown(config.code)));
-                KIT.element('div', { className: 'code', textContent: KIT.shown(config.code) }, body);
-                action(view, body, 'Hide code', async () => { showCode = false; await draw(true); });
-            } else {
-                action(view, body, 'Add a device', async () => { showCode = true; await draw(true); });
-            }
-            action(view, body, 'Sync now', async () => { await sync(true); await draw(true); });
-        }
-
-        function unlinked() {
-            KIT.element('p', { textContent: 'Link your devices so that they stay the same, until you remove them.' }, body);
-            action(view, body, 'Start sync on this device', async () => { await start(); showCode = true; await draw(true); });
-            KIT.element('p', { textContent: 'Or join: type the sync code from a linked device.' }, body);
-            const input = KIT.element('input', { placeholder: 'XXXX-XXXX-XXXX-XXXX', maxLength: 24, autocomplete: 'off', spellcheck: false }, body);
-            input.setAttribute('aria-label', 'Sync code');
-            input.value = scanned;
-            const joinButton = action(view, body, 'Join', async () => {
-                const code = clean(input.value);
-                if (code.length !== 16) throw new Error('The code has 16 letters and numbers.');
-                const group = await fetchGroup(code, 0);
-                if (!group) throw new Error('No sync group with this code.');
-                const finish = async how => { await join(code, how); await draw(true); };
-                if (count(local()) === 0) return finish('replace');
-                body.textContent = '';
-                say('');
-                choose(view, body, local(), group.value.data, finish);
-            });
-            // A scanned code goes straight on to Merge or Replace.
-            if (scanned) { scanned = ''; joinButton.click(); }
-        }
-
-        watchers.add(watch);
-        await draw(true);
-        sync(true);
     }
 
     /** Merge or replace, with what each side holds. */
@@ -497,33 +239,11 @@
         });
     }
 
-    let pending = '';
-    const LINK = /^#sync=([A-Za-z0-9-]+)$/;
-    pending = (location.hash.match(LINK) || [])[1] || '';
-    try {
-        if (pending) sessionStorage.setItem('fx.sync', pending);
-        else pending = sessionStorage.getItem('fx.sync') || '';
-    } catch (e) { /* the address alone is used */ }
-    if (pending) history.replaceState(null, '', location.pathname + location.search);
-    addEventListener('hashchange', () => { if (LINK.test(location.hash)) location.reload(); });
+    // Device sync was removed: forget the old link.
+    try { indexedDB.deleteDatabase('fxsync'); } catch (e) { /* nothing to remove */ }
 
     window.fxSync = {
-        open: () => openSync(''),
         received,
-        bind(read, apply) {
-            if (app) { app = { read, apply }; return; }
-            app = { read, apply };
-            stored().then(config => { if (config) sync(true); });
-            let ticks = 0;
-            // Changes made here go out within seconds; the relay is asked every 30 seconds.
-            setInterval(() => { if (document.visibilityState === 'visible') sync(++ticks % 6 === 0); }, 5000);
-            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(true); });
-            addEventListener('online', () => sync(true));
-            if (pending) {
-                try { sessionStorage.removeItem('fx.sync'); } catch (e) {}
-                openSync(pending);
-                pending = '';
-            }
-        },
+        bind(read, apply) { app = { read, apply }; },
     };
 })();

@@ -10,7 +10,6 @@ import com.nazrul.fxjournal.domain.backup.encodeData
 import com.nazrul.fxjournal.domain.backup.Preferences
 import com.nazrul.fxjournal.domain.calc.CleanupSchedule
 import com.nazrul.fxjournal.domain.calc.DateFormat
-import com.nazrul.fxjournal.domain.csv.ImportResult
 import com.nazrul.fxjournal.domain.csv.exportCsv
 import com.nazrul.fxjournal.domain.model.Backup
 import com.nazrul.fxjournal.domain.repository.DataGroup
@@ -91,7 +90,7 @@ class BackupViewModel(
             enabled = preferences[CLEANUP_OFF] == null,
             schedule = CleanupSchedule(
                 preferences[CLEANUP_DAY]?.toIntOrNull()?.coerceIn(1, 31) ?: 1,
-                preferences[CLEANUP_EVERY]?.toIntOrNull()?.coerceIn(1, 12) ?: 1,
+                preferences[CLEANUP_EVERY]?.toIntOrNull()?.coerceIn(1, 12) ?: 3,
             ),
             done = done,
         )
@@ -150,14 +149,9 @@ class BackupViewModel(
         viewModelScope.launch { manager.run() }
     }
 
-    fun reset(group: DataGroup, onDone: () -> Unit) = attempt {
-        manager.reset(group)
-        onDone()
-    }
+    fun reset(group: DataGroup) = attempt { manager.reset(group) }
 
     fun export(group: DataGroup, fileName: String) = platform.saveTextFile(fileName, exportCsv(group, repository.data.value))
-
-    fun pickCsv(onText: (String) -> Unit) = platform.pickTextFile(".csv,text/csv", onText)
 
     fun downloadBackup() = platform.saveTextFile("fxjournal-backup-${today()}.json", manager.exportFile())
 
@@ -172,19 +166,10 @@ class BackupViewModel(
         apply = { expected, next, keepSnapshot -> attempt { manager.apply(expected, next, keepSnapshot) } },
     )
 
-    fun openSync() = platform.openSync()
-
     /** What arrives is checked and previewed like a restored file. An empty journal is never sent. */
     fun directTransfer() {
         val backup = if (repository.data.value.isEmpty) "" else manager.exportFile()
         platform.directTransfer(backup) { text -> attempt { preview(decodeBackup(text)) } }
-    }
-
-    /** A snapshot is saved before the import changes anything. */
-    fun import(result: ImportResult, onDone: () -> Unit) = attempt {
-        manager.snapshot()
-        repository.addAll(result.additions)
-        onDone()
     }
 
     fun clearMessage() {

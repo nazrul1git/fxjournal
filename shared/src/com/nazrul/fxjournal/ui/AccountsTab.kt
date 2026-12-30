@@ -46,6 +46,7 @@ private fun AccountForm(account: Account?, viewModel: JournalViewModel, onClose:
         title = stringResource(if (account == null) Res.string.add_account else Res.string.edit_account),
         error = error,
         onDismiss = onClose,
+        onDelete = if (account != null) ({ confirmDelete = true }) else null,
         onSave = {
             val value = numberOrNull(start)
             if (value == null) {
@@ -64,7 +65,6 @@ private fun AccountForm(account: Account?, viewModel: JournalViewModel, onClose:
         ) { type = AccountType.valueOf(it) }
         if (type == AccountType.CENT) Text(stringResource(Res.string.cent_hint))
         Field(stringResource(Res.string.starting_balance), start) { start = it }
-        if (account != null) TextButton(onClick = { confirmDelete = true }) { Text(stringResource(Res.string.delete)) }
     }
     if (confirmDelete && account != null) {
         ConfirmDialog(stringResource(Res.string.confirm_delete), { confirmDelete = false }) {

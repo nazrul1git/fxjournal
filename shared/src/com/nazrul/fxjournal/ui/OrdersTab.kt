@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
 import com.nazrul.fxjournal.domain.model.*
+import com.nazrul.fxjournal.domain.repository.DataGroup
 import com.nazrul.fxjournal.domain.repository.InputError
 import com.nazrul.fxjournal.presentation.*
 import com.nazrul.fxjournal.res.*
@@ -28,6 +29,7 @@ fun OrdersTab(state: JournalState, viewModel: JournalViewModel) {
         emptyText = stringResource(Res.string.empty_orders),
         canAdd = data.accounts.isNotEmpty(),
         onAdd = { editing = Editing(null) },
+        reset = { ResetAll(DataGroup.ORDERS, data.orders.isNotEmpty()) },
     ) { order ->
         val plan = order.plan
         val type = stringResource(if (order.type == OrderType.BUY_LIMIT) Res.string.buy_limit else Res.string.sell_limit)
@@ -56,11 +58,13 @@ private fun OrderForm(order: LimitOrder?, state: JournalState, viewModel: Journa
     val fields = remember { PlanFields(order?.plan, state.data, state.status.accountFilter) }
     var type by remember { mutableStateOf(order?.type ?: OrderType.BUY_LIMIT) }
     var error by remember { mutableStateOf<InputError?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
 
     FormDialog(
         title = stringResource(if (order == null) Res.string.add_order else Res.string.edit_order),
         error = error,
         onDismiss = onClose,
+        onDelete = if (order != null) ({ confirmDelete = true }) else null,
         onSave = {
             val plan = fields.toPlan()
             if (plan == null) {
@@ -80,5 +84,11 @@ private fun OrderForm(order: LimitOrder?, state: JournalState, viewModel: Journa
             type.name,
         ) { type = OrderType.valueOf(it) }
         PlanInputs(fields, state.data)
+    }
+    if (confirmDelete && order != null) {
+        ConfirmDialog(stringResource(Res.string.confirm_delete), { confirmDelete = false }) {
+            viewModel.removeOrder(order)
+            onClose()
+        }
     }
 }

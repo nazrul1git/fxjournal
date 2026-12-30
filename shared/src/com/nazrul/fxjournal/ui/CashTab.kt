@@ -4,6 +4,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import com.nazrul.fxjournal.domain.calc.toUsd
 import com.nazrul.fxjournal.domain.model.*
+import com.nazrul.fxjournal.domain.repository.DataGroup
 import com.nazrul.fxjournal.domain.repository.InputError
 import com.nazrul.fxjournal.presentation.*
 import com.nazrul.fxjournal.res.*
@@ -24,6 +25,7 @@ fun CashTab(state: JournalState, viewModel: JournalViewModel) {
         emptyText = stringResource(Res.string.empty_cash),
         canAdd = data.accounts.isNotEmpty(),
         onAdd = { editing = Editing(null) },
+        reset = { ResetAll(DataGroup.CASH_FLOWS, data.cashFlows.isNotEmpty()) },
     ) { flow ->
         val account = accounts[flow.accountId]
         val amount = account?.let { flow.amount.toUsd(it.type) } ?: Decimal.ZERO
@@ -56,6 +58,7 @@ private fun CashForm(flow: CashFlow?, state: JournalState, viewModel: JournalVie
         title = stringResource(if (flow == null) Res.string.add_cash else Res.string.edit_cash),
         error = error,
         onDismiss = onClose,
+        onDelete = if (flow != null) ({ confirmDelete = true }) else null,
         onSave = {
             val value = numberOrNull(amount)
             if (value == null) {
@@ -80,7 +83,6 @@ private fun CashForm(flow: CashFlow?, state: JournalState, viewModel: JournalVie
         if (state.data.accounts.firstOrNull { it.id == accountId }?.type == AccountType.CENT) {
             Text(stringResource(Res.string.cent_hint))
         }
-        if (flow != null) TextButton(onClick = { confirmDelete = true }) { Text(stringResource(Res.string.delete)) }
     }
     if (confirmDelete && flow != null) {
         ConfirmDialog(stringResource(Res.string.confirm_delete), { confirmDelete = false }) {

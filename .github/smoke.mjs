@@ -118,14 +118,14 @@ try {
 } catch (e) {
     problems.push('QR transfer failed: ' + e.message.split('\n')[0]);
 }
-// Sync between two separate browsers, through the app's own storage and the real relay.
+// A received copy merged into a device that has its own data.
 const account = name => ({ id: name, updatedAt: 1, name, startingBalance: '100', type: 'USD' });
 const inStore = (p, work, value) => p.evaluate(([work, value]) => new Promise((resolve, reject) => {
     const open = indexedDB.open('fxjournal', 1);
     open.onsuccess = () => {
         const tx = open.result.transaction('accounts', work === 'read' ? 'readonly' : 'readwrite');
         const store = tx.objectStore('accounts');
-        const request = work === 'read' ? store.getAll() : work === 'put' ? store.put(value) : store.delete(value);
+        const request = work === 'read' ? store.getAll() : store.put(value);
         tx.oncomplete = () => { open.result.close(); resolve(work === 'read' ? request.result.map(a => a.name).sort().join() : ''); };
         tx.onerror = () => reject(tx.error);
     };
@@ -151,42 +151,15 @@ async function until(p, expected) {
     }
     throw new Error('expected accounts ' + expected + ' but found ' + await inStore(p, 'read'));
 }
-let first, second;
 try {
-    first = await device('Alpha');
-    second = await device('Beta');
-    await first.evaluate(() => window.fxSync.open());
-    await first.click('#fx-transfer button:text-is("Start sync on this device")');
-    const code = await first.locator('#fx-transfer .code').textContent({ timeout: 30000 });
-    // Join by the scanned QR link, on a phone where the app is already open.
-    const link = await first.locator('#fx-transfer img').getAttribute('data-link');
-    const reloaded = second.waitForEvent('load', { timeout: 30000 });
-    await second.goto(link);
-    await reloaded.catch(() => {});
+    const second = await device('Beta');
+    const copy = JSON.stringify({ data: { accounts: [account('Alpha')], trades: [], orders: [], cashFlows: [], analyses: [], dailyPlans: [], settings: {} } });
+    await second.evaluate(text => window.fxSync.received(text, () => {}), copy);
     await second.click('#fx-transfer button:text-is("Merge")');
     await until(second, 'Alpha,Beta');
-    await until(first, 'Alpha,Beta');
-    await first.waitForFunction(() => document.querySelectorAll('#fx-transfer .device').length === 2, null, { timeout: 60000 });
-    await first.screenshot({ path: 'sync.png' });
-    console.log('SYNC MERGE: OK');
-    await inStore(first, 'delete', 'Alpha');
-    await first.reload();
-    await until(second, 'Beta');
-    console.log('SYNC DELETE: OK');
-    await first.waitForSelector('canvas', { timeout: 60000 });
-    await first.waitForTimeout(5000);
-    await first.evaluate(() => window.fxSync.open());
-    await first.click('#fx-transfer .device:not(:has-text("this device")) button:text-is("Remove")', { timeout: 60000 });
-    await first.waitForFunction(() => document.querySelectorAll('#fx-transfer .device').length === 1, null, { timeout: 30000 });
-    await second.waitForFunction(() => /removed from sync/.test(document.querySelector('#fx-transfer .status').textContent)
-        || /Start sync/.test(document.querySelector('#fx-transfer').textContent), null, { timeout: 60000 });
-    console.log('SYNC REMOVE: OK');
-    await first.click('#fx-transfer button:text-is("Stop")');
-    await first.waitForSelector('#fx-transfer button:text-is("Start sync on this device")', { timeout: 30000 });
-    console.log('SYNC STOP: OK');
+    console.log('TRANSFER MERGE: OK');
 } catch (e) {
-    const said = await Promise.all([first, second].map(p => p?.locator('#fx-transfer .status').textContent({ timeout: 2000 }).catch(() => '')));
-    problems.push('Sync failed: ' + e.message.split('\n')[0] + ' / ' + said.join(' / '));
+    problems.push('Merge failed: ' + e.message.split('\n')[0]);
 }
 await browser.close();
 

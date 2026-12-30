@@ -114,7 +114,14 @@ fun DateField(date: LocalDate, onChange: (LocalDate) -> Unit) {
 }
 
 @Composable
-fun FormDialog(title: String, error: InputError?, onDismiss: () -> Unit, onSave: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun FormDialog(
+    title: String,
+    error: InputError?,
+    onDismiss: () -> Unit,
+    onSave: () -> Unit,
+    onDelete: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -125,7 +132,16 @@ fun FormDialog(title: String, error: InputError?, onDismiss: () -> Unit, onSave:
             }
         },
         confirmButton = { Button(onClick = onSave) { Text(stringResource(Res.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = {
+            Row {
+                if (onDelete != null) {
+                    TextButton(onClick = onDelete) {
+                        Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
+            }
+        },
     )
 }
 

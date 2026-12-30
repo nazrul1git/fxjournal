@@ -24,7 +24,6 @@
 <li><a href="#calendar">Calendar</a></li>
 <li><a href="#settings">Settings</a></li>
 <li><a href="#safe">Backup and restore</a></li>
-<li><a href="#csv">Import and export CSV</a></li>
 <li><a href="#cleanup">Monthly clean-up, Reset and defaults</a></li>
 <li><a href="#install">Install, offline and updates</a></li>
 <li><a href="#faq">Common questions</a></li>
@@ -97,7 +96,7 @@
 <ul>
 <li><strong>Lists:</strong> pairs, trade timeframes, mistake tags, market states, actions, premium / discount and sessions. Separate items with commas, then tap <strong>Save</strong>.</li>
 <li><strong>Time &amp; Date:</strong> time zone (Auto follows your device, or enter a GMT offset such as +6), date format, 12 or 24-hour time, and daylight saving (Auto sync is the usual choice).</li>
-<li><strong>Backup:</strong> backup files, CSV, Reset, monthly clean-up and snapshots.</li>
+<li><strong>Backup:</strong> backup files, transfer, monthly clean-up and snapshots.</li>
 </ul>
 
 <h2 id="safe">10. Backup and restore</h2>
@@ -107,7 +106,7 @@
 <li>Keep a copy away from the phone, for example in your email or cloud storage.</li>
 <li>To move to another phone or browser: download a backup on the old one, then use <strong>Restore from file</strong> on the new one.</li>
 <li>Restore replaces everything on that device. You see a preview first, and a snapshot of the current data is saved.</li>
-<li><strong>Snapshots:</strong> the last 10 are kept on this device. Tap one to restore it. They are lost if site data is cleared.</li>
+<li><strong>Snapshots:</strong> the last 3 are kept on this device. Tap one to restore it. They are lost if site data is cleared.</li>
 </ul>
 <p><strong>Transfer with QR or code</strong> copies everything to another device, on any network:</p>
 <ol>
@@ -117,40 +116,17 @@
 </ol>
 <p>A code works once and lasts 15 minutes. If the transfer fails, use a backup file.</p>
 
-<p><strong>Sync devices</strong> keeps linked devices the same:</p>
-<ol>
-<li>On your main device, open <strong>Settings → Backup → Sync devices</strong> and tap <strong>Start sync on this device</strong>.</li>
-<li>On the other device, scan the QR code, or type the sync code and tap <strong>Join</strong>. Choose Merge or Replace.</li>
-<li><strong>Active sync devices</strong> lists the linked devices. Tap <strong>Remove</strong> or <strong>Stop</strong> to unlink one. Its data stays.</li>
-</ol>
-<ul>
-<li>Changes are shared while the app is open and online, usually within a minute.</li>
-<li>Deleted records are deleted on all linked devices, including after Reset or monthly clean-up.</li>
-<li>If two devices change the same field, the newer record wins.</li>
-<li>Keep the sync code private. Sync is not a backup, so keep downloading backups.</li>
-</ul>
-
-<h2 id="csv">11. Import and export CSV</h2>
-<ol>
-<li>Add your accounts first.</li>
-<li>In Google Sheets, open one tab and choose File → Download → Comma-separated values (.csv).</li>
-<li>In <strong>Settings → Backup</strong>, choose the data group (Trades, Limit orders, Cash flow, Analysis or Daily plans) and tap <strong>Import CSV</strong>.</li>
-<li>Choose whether dates are day first or month first, and match the columns. Columns marked * are required.</li>
-<li>Check the preview, new records, duplicates and errors, then tap <strong>Import</strong>.</li>
-</ol>
-<p><strong>Export CSV</strong> is for reading in a spreadsheet. It is not a backup.</p>
-
-<h2 id="cleanup">12. Monthly clean-up, Reset and defaults</h2>
+<h2 id="cleanup">11. Monthly clean-up, Reset and defaults</h2>
 <ul>
 <li><strong>Monthly clean-up</strong> is on by default. On the chosen day the app asks you to download the files, and deletes older records only after you confirm.</li>
 <li>Each account balance is carried into its starting balance. Accounts, lists, open trades and pending orders stay.</li>
-<li>Do not import those downloaded CSV files again, or the amounts count twice.</li>
+<li>It runs every 3 months unless you change it. The CSV files it saves are for reading; the backup file is the one you can restore.</li>
 <li>To keep all your history, turn it off in <strong>Settings → Backup</strong>. You can also change the day and how many months between clean-ups.</li>
-<li><strong>Reset</strong> deletes all records of one group after you type RESET. A snapshot is saved first.</li>
+<li><strong>Reset all …</strong> buttons sit at the top of Trades, Limit Orders, Cash flow and the Analysis diary. Type RESET to confirm. A snapshot is saved first, but only the last 3 are kept, so download a backup before a reset.</li>
 <li><strong>Restore default settings</strong> (bottom of Settings) resets Lists and Time &amp; Date. Your records stay.</li>
 </ul>
 
-<h2 id="install">13. Install, offline and updates</h2>
+<h2 id="install">12. Install, offline and updates</h2>
 <ul>
 <li><strong>Android (Chrome):</strong> menu ⋮ → <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
 <li><strong>iPhone (Safari):</strong> Share → <strong>Add to Home Screen</strong>. The home screen app keeps data separately from Safari, so use one of them, or move your data with a backup file.</li>
@@ -158,7 +134,7 @@
 <li>When you see <strong>A new version is available</strong>, tap <strong>Update</strong>.</li>
 </ul>
 
-<h2 id="faq">14. Common questions</h2>
+<h2 id="faq">13. Common questions</h2>
 <ul>
 <li><strong>My data is missing.</strong> Check that you opened the same browser as before. Chrome, the Telegram in-app browser and private mode each keep separate data.</li>
 <li><strong>I cannot add a trade.</strong> Add an account first.</li>
