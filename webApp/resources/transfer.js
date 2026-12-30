@@ -84,7 +84,8 @@
         if (scanned) sessionStorage.setItem(KEPT, scanned);
         else scanned = sessionStorage.getItem(KEPT) || '';
     } catch (e) { /* storage is blocked; the address alone is used */ }
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    // Only its own link is cleared away; a sync link is read by sync.js.
+    if (LINK.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     // A scan into a tab that already shows the app only changes the address, so the page starts again.
     addEventListener('hashchange', () => { if (LINK.test(location.hash)) location.reload(); });
     window.fxScanned = () => scanned !== '';

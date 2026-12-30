@@ -444,7 +444,7 @@
             const input = KIT.element('input', { placeholder: 'XXXX-XXXX-XXXX-XXXX', maxLength: 24, autocomplete: 'off', spellcheck: false }, body);
             input.setAttribute('aria-label', 'Sync code');
             input.value = scanned;
-            action(view, body, 'Join', async () => {
+            const joinButton = action(view, body, 'Join', async () => {
                 const code = clean(input.value);
                 if (code.length !== 16) throw new Error('The code has 16 letters and numbers.');
                 const group = await fetchGroup(code, 0);
@@ -455,6 +455,8 @@
                 say('');
                 choose(view, body, local(), group.value.data, finish);
             });
+            // A scanned code goes straight on to Merge or Replace.
+            if (scanned) { scanned = ''; joinButton.click(); }
         }
 
         watchers.add(watch);

@@ -158,9 +158,11 @@ try {
     await first.evaluate(() => window.fxSync.open());
     await first.click('#fx-transfer button:text-is("Start sync on this device")');
     const code = await first.locator('#fx-transfer .code').textContent({ timeout: 30000 });
-    await second.evaluate(() => window.fxSync.open());
-    await second.fill('#fx-transfer input', code);
-    await second.click('#fx-transfer button:text-is("Join")');
+    // Join by the scanned QR link, on a phone where the app is already open.
+    const link = await first.locator('#fx-transfer img').getAttribute('data-link');
+    const reloaded = second.waitForEvent('load', { timeout: 30000 });
+    await second.goto(link);
+    await reloaded.catch(() => {});
     await second.click('#fx-transfer button:text-is("Merge")');
     await until(second, 'Alpha,Beta');
     await until(first, 'Alpha,Beta');
