@@ -75,6 +75,9 @@ const sender = await context.newPage();
 const receiver = await context.newPage();
 for (const p of [sender, receiver]) {
     p.on('console', m => { if (/Content Security Policy/i.test(m.text())) problems.push('transfer: ' + m.text()); });
+    p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE ' + m.text()); });
+    p.on('requestfailed', r => console.log('REQFAILED ' + r.method() + ' ' + r.url().slice(0, 40) + ' ' + r.failure()?.errorText));
+    p.on('response', r => { if (r.url().includes('ntfy')) console.log('NTFY ' + r.request().method() + ' ' + r.status() + ' ' + JSON.stringify(r.headers())); });
     await p.goto('http://localhost:8080/');
 }
 await sender.evaluate(text => window.fxTransfer(text, () => {}), sample);
