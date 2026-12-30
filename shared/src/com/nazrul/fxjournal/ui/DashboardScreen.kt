@@ -116,13 +116,10 @@ private fun Overview(state: JournalState, accounts: List<Account>, trades: List<
     if (trades.isEmpty()) {
         Text(stringResource(Res.string.no_closed_trades))
     } else {
-        Heading(stringResource(Res.string.equity_curve))
-        LineChart(equityCurve(trades).map { it.cumulativeProfit })
         Heading(stringResource(Res.string.daily_pl))
         BarChart(trades.groupBy { it.date }.map { (_, day) -> day.map { it.profit }.total() }.takeLast(30))
         val none = stringResource(Res.string.none)
         GroupTable(stringResource(Res.string.by_pair), statisticsBy(trades) { it.trade.plan.pair })
-        GroupTable(stringResource(Res.string.by_session), statisticsBy(trades) { it.trade.plan.session ?: none })
         GroupTable(stringResource(Res.string.by_mistake), statisticsBy(trades) { it.trade.plan.mistakeTag ?: none })
     }
     SessionsCard(state.data.settings)
@@ -266,11 +263,11 @@ private fun Reports(trades: List<ClosedTrade>, wide: Boolean) {
     val months = stringArrayResource(Res.array.month_names)
     val date = today()
     ReportTable(stringResource(Res.string.weekly), weeklyReport(trades, date), wide) { "${dateText(it.start)} – ${dateText(it.end)}" }
-    ReportTable(stringResource(Res.string.monthly), monthlyReport(trades, date), wide) {
+    ReportTable(stringResource(Res.string.monthly), monthlyReport(trades, date, months = 6), wide) {
         // The array is empty for a moment while resources load.
         "${months.getOrElse(it.start.monthNumberValue() - 1) { "" }} ${it.start.year}"
     }
-    ReportTable(stringResource(Res.string.yearly), yearlyReport(trades, date), wide) { it.start.year.toString() }
+    ReportTable(stringResource(Res.string.yearly), yearlyReport(trades, date, years = 2), wide) { it.start.year.toString() }
 }
 
 @Composable

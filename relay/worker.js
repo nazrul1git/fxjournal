@@ -17,7 +17,7 @@ export default {
         if (!allowed(origin)) return new Response('Not allowed', { status: 403 });
         const cors = {
             'Access-Control-Allow-Origin': origin,
-            'Access-Control-Allow-Methods': 'GET, PUT, DELETE',
+            'Access-Control-Allow-Methods': 'GET, HEAD, PUT, DELETE',
             'Access-Control-Max-Age': '600',
             'Cache-Control': 'no-store',
             'Vary': 'Origin',
@@ -52,6 +52,9 @@ export class Drop extends DurableObject {
         if (request.method === 'GET') {
             const data = await storage.get('data');
             return data ? new Response(data) : new Response('Nothing here', { status: 404 });
+        }
+        if (request.method === 'HEAD') {
+            return new Response(null, { status: (await storage.get('data')) ? 200 : 404 });
         }
         if (request.method === 'DELETE') {
             await storage.deleteAlarm();

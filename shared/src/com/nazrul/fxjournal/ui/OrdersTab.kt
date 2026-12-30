@@ -13,7 +13,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun OrdersTab(state: JournalState, viewModel: JournalViewModel) {
+fun OrdersTab(state: JournalState, viewModel: JournalViewModel, onFilled: (tradeId: String) -> Unit) {
     val data = state.data
     val accounts = data.accounts.associateBy { it.id }
     val orders = data.orders
@@ -46,7 +46,7 @@ fun OrdersTab(state: JournalState, viewModel: JournalViewModel) {
 
     editing?.let { OrderForm(it.record, state, viewModel) { editing = null } }
     filling?.let { order ->
-        ConfirmDialog(stringResource(Res.string.confirm_fill), { filling = null }) { viewModel.fillOrder(order) }
+        ConfirmDialog(stringResource(Res.string.confirm_fill), { filling = null }) { onFilled(viewModel.fillOrder(order)) }
     }
     removing?.let { order ->
         ConfirmDialog(stringResource(Res.string.confirm_remove_order), { removing = null }) { viewModel.removeOrder(order) }

@@ -153,6 +153,23 @@
                 onclick: () => navigator.clipboard.writeText(shown(code)).then(() => say('Copied.'), () => say('Select the code and copy it.')),
             }, body);
             say('Ready. It works once, within 15 minutes.');
+            watch(name);
+        }
+
+        /** The upload disappears when the other device has received it. */
+        async function watch(name) {
+            const until = Date.now() + 14 * 60 * 1000;
+            while (root.isConnected) {
+                await new Promise(resolve => setTimeout(resolve, 5000));
+                if (Date.now() > until) return say('Transfer failed: the code has expired. Send again.');
+                let response;
+                try {
+                    response = await fetch(RELAY + '/t/' + name, { method: 'HEAD', cache: 'no-store' });
+                } catch (e) {
+                    continue; // offline for a moment
+                }
+                if (response.status === 404) return say('Transfer successful: the other device received the data.');
+            }
         }
 
         async function receive(typed) {
@@ -196,7 +213,7 @@
             sendButton.disabled = receiveButton.disabled = true;
             send().catch(error => {
                 sendButton.disabled = receiveButton.disabled = false;
-                say(error.message);
+                say('Transfer failed: ' + error.message);
             });
         };
         receiveButton.onclick = () => {
@@ -204,7 +221,7 @@
             receive(input.value).catch(error => {
                 receiveButton.disabled = false;
                 sendButton.disabled = !backupText;
-                say(error.message);
+                say('Transfer failed: ' + error.message);
             });
         };
 

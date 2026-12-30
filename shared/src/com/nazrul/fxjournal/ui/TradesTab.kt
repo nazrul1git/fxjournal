@@ -28,13 +28,26 @@ fun resultText(trade: Trade): String = stringResource(
 )
 
 @Composable
-fun TradesTab(state: JournalState, viewModel: JournalViewModel, wide: Boolean) {
+fun TradesTab(
+    state: JournalState,
+    viewModel: JournalViewModel,
+    wide: Boolean,
+    openId: String?,
+    onOpened: () -> Unit,
+) {
     val data = state.data
     val accounts = data.accounts.associateBy { it.id }
     val trades = data.trades
         .filter { state.status.accountFilter == null || it.plan.accountId == state.status.accountFilter }
         .sortedWith(compareByDescending<Trade> { it.plan.date }.thenByDescending { it.createdAt })
     var editing by remember { mutableStateOf<Editing<Trade>?>(null) }
+    // The filled trade appears once it has been saved.
+    LaunchedEffect(openId, data.trades) {
+        data.trades.find { it.id == openId }?.let {
+            editing = Editing(it)
+            onOpened()
+        }
+    }
 
     fun usd(trade: Trade): Decimal? {
         val account = accounts[trade.plan.accountId] ?: return null

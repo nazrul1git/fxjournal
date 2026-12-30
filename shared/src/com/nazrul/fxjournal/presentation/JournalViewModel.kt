@@ -90,8 +90,11 @@ class JournalViewModel(private val repository: JournalRepository) : ViewModel() 
 
     fun deleteCashFlow(id: String) = act { repository.deleteCashFlow(id) }
 
-    fun fillOrder(order: LimitOrder) = act {
-        repository.fillOrder(order.id, order.toFilledTrade(newId(), today(), now()))
+    /** Returns the id of the trade the order turns into. */
+    fun fillOrder(order: LimitOrder): String {
+        val id = newId()
+        act { repository.fillOrder(order.id, order.toFilledTrade(id, today(), now())) }
+        return id
     }
 
     /** For cancelled and expired orders. */

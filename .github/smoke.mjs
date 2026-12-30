@@ -88,6 +88,7 @@ try {
     await receiver.locator('#fx-transfer input').pressSequentially(code.replace(/-/g, '').toLowerCase());
     if (await receiver.inputValue('#fx-transfer input') !== code) throw new Error('the dashes are wrong');
     await receiver.click('#fx-transfer button:text-is("Receive")');
+    await sender.waitForFunction(() => /Transfer successful/.test(document.querySelector('#fx-transfer .status').textContent), null, { timeout: 30000 });
     await receiver.waitForFunction(() => window.received, null, { timeout: 30000 });
     if (await receiver.evaluate(() => window.received) !== sample) throw new Error('the data changed');
     await receiver.waitForTimeout(3000);

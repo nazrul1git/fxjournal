@@ -140,9 +140,9 @@ class BackupViewModel(
         uiState.value = uiState.value.copy(preview = null)
     }
 
-    fun restore(backup: Backup) = attempt {
+    fun restore(backup: Backup) = attempt("Import failed") {
         manager.restore(backup)
-        uiState.value = uiState.value.copy(preview = null)
+        uiState.value = uiState.value.copy(preview = null, message = "Import successful.")
     }
 
     private fun takeSnapshot() {
@@ -164,7 +164,7 @@ class BackupViewModel(
 
     /** The file is checked first; nothing changes until the user confirms the preview. */
     fun restoreFromFile() = platform.pickTextFile(".json,application/json") { text ->
-        attempt { preview(decodeBackup(text)) }
+        attempt("Import failed") { preview(decodeBackup(text)) }
     }
 
     /** Called once the stored data is loaded, so an empty start is never synced. */
@@ -176,21 +176,21 @@ class BackupViewModel(
     /** What arrives is checked and previewed like a restored file. An empty journal is never sent. */
     fun directTransfer() {
         val backup = if (repository.data.value.isEmpty) "" else manager.exportFile()
-        platform.directTransfer(backup) { text -> attempt { preview(decodeBackup(text)) } }
+        platform.directTransfer(backup) { text -> attempt("Transfer failed") { preview(decodeBackup(text)) } }
     }
 
     fun clearMessage() {
         uiState.value = uiState.value.copy(message = null)
     }
 
-    private fun attempt(block: suspend () -> Unit) {
+    private fun attempt(failure: String? = null, block: suspend () -> Unit) {
         viewModelScope.launch {
             try {
                 block()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                uiState.value = uiState.value.copy(message = e.message ?: "Something went wrong")
+                uiState.value = uiState.value.copy(message = listOfNotNull(failure, e.message ?: "Something went wrong").joinToString(": "))
             }
         }
     }

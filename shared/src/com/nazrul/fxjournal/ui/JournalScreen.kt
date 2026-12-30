@@ -20,6 +20,8 @@ private val tabs = listOf(Res.string.tab_trades, Res.string.tab_orders, Res.stri
 @Composable
 fun JournalScreen(state: JournalState, viewModel: JournalViewModel, wide: Boolean) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // The trade to open after a limit order is filled.
+    var openTrade by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize()) {
         FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tabs.forEachIndexed { index, title ->
@@ -29,8 +31,8 @@ fun JournalScreen(state: JournalState, viewModel: JournalViewModel, wide: Boolea
         if (tab != 3) AccountFilter(state, viewModel)
         HorizontalDivider()
         when (tab) {
-            0 -> TradesTab(state, viewModel, wide)
-            1 -> OrdersTab(state, viewModel)
+            0 -> TradesTab(state, viewModel, wide, openTrade) { openTrade = null }
+            1 -> OrdersTab(state, viewModel) { openTrade = it; tab = 0 }
             2 -> CashTab(state, viewModel)
             else -> AccountsTab(state, viewModel)
         }

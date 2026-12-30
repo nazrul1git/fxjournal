@@ -200,7 +200,7 @@
         button.onclick = async () => {
             button.disabled = true;
             view.say('Working…');
-            try { await run(); } catch (e) { view.say(e.message); }
+            try { await run(); } catch (e) { view.say('Transfer failed: ' + e.message); }
             button.disabled = false;
         };
         return button;
@@ -235,7 +235,7 @@
                 throw new Error('Could not save. Try again.');
             }
             view.body.textContent = '';
-            view.say('Done.');
+            view.say('Transfer successful.');
         });
     }
 
